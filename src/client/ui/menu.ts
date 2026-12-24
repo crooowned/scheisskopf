@@ -65,7 +65,7 @@ export function drawMenu(): void {
   const tabH = big ? tap : 16, deckH = 20, dealH = big ? tap + 6 : 24, rowH = big ? tap : 18, gap = big ? 8 : 5;
   const column = tabH + gap + h + deckH + dealH + gap + 2 + rowH;
   const lines = big ? title.narrow : title.wide, wide = Math.max(...lines.map(lineW)), rows = logoH(lines.length);
-  const headK = tall ? 4 : 3, headH = headK * 14, floor = H - 52;
+  const headK = tall || (!beside && H >= 320) ? 4 : 3, headH = headK * 14, floor = H - 52;
 
   let x: number, y: number, k: number, lx: number, top: number;
   if (beside) {
