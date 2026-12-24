@@ -1,7 +1,6 @@
 import * as THREE from 'three';
 import { calm } from '../app.ts';
 import { settings } from '../settings.ts';
-import { ART } from './art.ts';
 import { GLYPHS } from './font.ts';
 import { C, shade } from './palette.ts';
 import { coarse, size } from './stage.ts';
@@ -104,19 +103,52 @@ function letterMesh(ch: string, col: string): THREE.Mesh {
   return b.mesh();
 }
 
-/** Der Kopf als Klotzfigur: jede Zeile des Pixelbilds wird rund, Gesicht und Glanzpunkte liegen vorn auf */
-function headMesh(): THREE.Mesh {
-  const b = new Builder(), rows = ART.head, face: Record<string, string> = { o: C.amber, w: C.cream, k: C.ink };
-  rows.forEach((row, j) => {
-    const l = row.search(/[^.]/), r = row.length - 1 - [...row].reverse().join('').search(/[^.]/), half = (r - l + 1) / 2, mid = l + half;
-    [...row].forEach((ch, i) => {
-      if (ch === '.') return;
-      const d = Math.max(0.5, Math.round(Math.sqrt(Math.max(0, half ** 2 - (i + 0.5 - mid) ** 2)) * 0.85)), X = i - 8, Y = rows.length / 2 - j - 1;
-      b.box(X, Y, -d, X + 1, Y + 1, d, C.copper);
-      if (face[ch]) b.box(X, Y, d, X + 1, Y + 1, d + 0.15, face[ch]);
-    });
-  });
-  return b.mesh();
+/** Umriss: dieselbe Form etwas dicker, nur die Rückseiten sind zu sehen */
+const rim = new THREE.ShaderMaterial({
+  uniforms: { col: { value: new THREE.Color(C.brown) } }, side: THREE.BackSide,
+  vertexShader: 'void main(){gl_Position=projectionMatrix*modelViewMatrix*vec4(position+normal*.55,1.);}',
+  fragmentShader: 'uniform vec3 col;void main(){gl_FragColor=vec4(col*.6,1.);}',
+});
+
+/** Der Kopf: drei pralle Rollen mit Knopfaugen und schiefer Krone, 14 Einheiten hoch */
+function headMesh(): THREE.Group {
+  const out = new THREE.Group(), c = new THREE.Color(), dung = shade(C.copper, -0.12);
+  const ball = (x: number, y: number, z: number, rx: number, ry: number, rz: number, color: string, tilt = 0, edge = false) => {
+    const g = new THREE.SphereGeometry(1, 32, 20).scale(rx, ry, rz).rotateZ(tilt).translate(x, y, z), n = g.getAttribute('position').count;
+    c.set(color);
+    g.setAttribute('color', new THREE.Float32BufferAttribute(Array.from({ length: n }, () => [c.r, c.g, c.b]).flat(), 3));
+    out.add(new THREE.Mesh(g, solid));
+    if (edge) out.add(new THREE.Mesh(g, rim));
+  };
+  ball(0, -3.3, 0, 7.4, 3.7, 6.4, dung, 0, true);
+  ball(0.2, 0.7, 0, 5.2, 2.3, 4.6, shade(dung, 0.06), 0.1, true);
+  ball(-0.1, 3.2, 0, 3.2, 1.7, 2.9, shade(dung, 0.12), -0.12, true);
+
+  // Das Gesicht liegt auf der untersten Rolle
+  const front = (x: number, y: number) => 6.4 * Math.sqrt(1 - (x / 7.4) ** 2 - ((y + 3.3) / 3.7) ** 2);
+  for (const side of [-1, 1]) {
+    const x = side * 2, z = front(2, -2.9);
+    ball(x, -2.9, z, 1.65, 1.45, 0.8, C.cream);
+    ball(x + 0.55, -3.3, z + 0.65, 0.65, 0.8, 0.4, C.ink); // schielt zur Seite
+    ball(x, -1.95, z + 0.2, 1.85, 0.95, 1.1, shade(dung, -0.4), side * 0.14); // schweres Lid
+  }
+  // Schiefes Grinsen: rechts hochgezogen, mit einem Zahn
+  for (let i = 0; i <= 14; i++) { const t = i / 14, x = -1.7 + t * 4.6, y = -5.2 + t ** 2.5 * 1.1; ball(x, y, front(x, y) + 0.2, 0.36, 0.36, 0.4, C.ink); }
+  ball(1.2, -5.45, front(1.2, -5.45) + 0.45, 0.5, 0.55, 0.35, C.cream);
+
+  // Krone aus Klötzen, dahinter wie bei den Buchstaben eine größere dunkle Platte
+  const b = new Builder(), u = 0.85, o = 0.5;
+  ['X..X..X', 'XX.X.XX', 'XXXXXXX', 'XXXXXXX'].forEach((row, j) => [...row].forEach((ch, i) => {
+    if (ch === '.') return;
+    const x = (i - 3.5) * u, y = (3 - j) * u;
+    b.box(x, y, -0.8, x + u, y + u, 0.8, j === 3 ? shade(C.amber, -0.2) : j ? C.amber : shade(C.amber, 0.3));
+    b.box(x - o, y - o, -1.1, x + u + o, y + u + o, 0.2, shade(C.brown, -0.3));
+  }));
+  b.box(-u / 2, u * 0.6, 0.8, u / 2, u * 1.6, 1.1, C.red);
+  const crown = b.mesh();
+  crown.position.set(-0.4, 4.4, 0.4); crown.rotation.z = 0.16;
+  out.add(crown);
+  return out;
 }
 
 /** Leuchtende Fläche. kind 0 = Stern mit waagerechtem Streifen, 1 = Linsenfleck */
