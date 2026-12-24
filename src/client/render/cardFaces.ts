@@ -1,8 +1,7 @@
 /** Texturen der Karten. Gezeichnet werden sie in cardArt.ts. */
 import * as THREE from 'three';
 import { type Card, JOKER } from '../../shared/cards.ts';
-import { art } from './art.ts';
-import { drawCard, drawMini, type FaceStyle, isCourt, isSpecial, plate, rankLabel } from './cardArt.ts';
+import { drawBack, drawCard, drawMini, type FaceStyle, isCourt, isSpecial, plate, rankLabel } from './cardArt.ts';
 import { C } from './palette.ts';
 import type { Ctx } from './pixels.ts';
 import { LOOP } from './symbols.ts';
@@ -70,12 +69,7 @@ export function face(c: Card, style: FaceStyle = 'special'): Faces {
 }
 
 export const BACK: Faces = {
-  big: tex(48, 64, q => {
-    plate(q, 48, 64, C.brown, 2); q.fillStyle = C.amber; q.fillRect(4, 4, 40, 56); q.fillStyle = C.brown; q.fillRect(5, 5, 38, 54);
-    q.fillStyle = C.copper;
-    for (let y = 6; y < 58; y++) for (let x = 6; x < 42; x++) if ((x + y) % 8 === 0 || (x - y + 64) % 8 === 0) q.fillRect(x, y, 1, 1);
-    q.fillStyle = C.brown; q.fillRect(13, 22, 22, 20); art(q, 'head', 16, 25, 1, C.amber, C.cream);
-  }),
+  big: tex(48, 64, drawBack),
   mini: tex(24, 32, q => {
     plate(q, 24, 32, C.brown, 1); q.fillStyle = C.copper;
     for (let y = 3; y < 29; y++) for (let x = 3; x < 21; x++) if ((x + y) % 6 === 0 || (x - y + 60) % 6 === 0) q.fillRect(x, y, 1, 1);

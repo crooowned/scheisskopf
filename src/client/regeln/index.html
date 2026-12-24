@@ -41,6 +41,13 @@
       <li>3 offene Karten, je eine auf jeder verdeckten</li>
       <li>5 Handkarten</li>
     </ul>
+    <figure>
+      <div class="cards">
+        <span class="group"><span class="row"><span class="stack"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"><img src="./karten/koenig-herz.png" alt="Herz König" width="48" height="64"></span><span class="stack"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"><img src="./karten/5-kreuz.png" alt="Kreuz 5" width="48" height="64"></span><span class="stack"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"><img src="./karten/10-pik.png" alt="Pik 10" width="48" height="64"></span></span><b>3 verdeckte, darauf 3 offene</b></span>
+        <span class="group"><span class="fan"><img src="./karten/4-karo.png" alt="Karo 4" width="48" height="64"><img src="./karten/6-pik.png" alt="Pik 6" width="48" height="64"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><img src="./karten/dame-kreuz.png" alt="Kreuz Dame" width="48" height="64"><img src="./karten/2-herz.png" alt="Herz 2" width="48" height="64"></span><b>5 Handkarten</b></span>
+      </div>
+      <figcaption>So liegen deine Karten am Anfang. Was unter den offenen liegt, weißt auch du nicht.</figcaption>
+    </figure>
     <p>Der Rest ist der Nachziehstapel. Bevor du deine erste Karte spielst, darfst du eine Handkarte gegen eine deiner offenen Karten tauschen. Es beginnt, wer am schnellsten eine 4, 5, 6 oder 7 legt.</p>
 
     <h2>Ablauf</h2>
@@ -52,24 +59,133 @@
       <li>Kannst du nicht legen, nimmst du den ganzen Stapel auf. Freiwillig aufnehmen darfst du nicht.</li>
     </ul>
 
+    <figure class="small">
+      <div class="cards">
+        <img src="./karten/4-pik.png" alt="Pik 4" width="48" height="64"><img src="./karten/5-herz.png" alt="Herz 5" width="48" height="64"><img src="./karten/6-kreuz.png" alt="Kreuz 6" width="48" height="64"><img src="./karten/7-karo.png" alt="Karo 7" width="48" height="64"><img src="./karten/8-pik.png" alt="Pik 8" width="48" height="64"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><img src="./karten/bube-kreuz.png" alt="Kreuz Bube" width="48" height="64"><img src="./karten/dame-karo.png" alt="Karo Dame" width="48" height="64"><img src="./karten/koenig-pik.png" alt="Pik König" width="48" height="64"><img src="./karten/ass-herz.png" alt="Herz Ass" width="48" height="64">
+      </div>
+      <figcaption>Von niedrig nach hoch. Die bunten Karten 7 und 8 haben zusätzlich eine Wirkung.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><img src="./karten/9-kreuz.png" alt="Kreuz 9" width="48" height="64"><b>liegt oben</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="ok"><img src="./karten/9-karo.png" alt="Karo 9" width="48" height="64"><b>geht</b></span>
+        <span class="ok"><img src="./karten/dame-pik.png" alt="Pik Dame" width="48" height="64"><img src="./karten/dame-herz.png" alt="Herz Dame" width="48" height="64"><b>geht</b></span>
+        <span class="no"><img src="./karten/6-herz.png" alt="Herz 6" width="48" height="64"><b>geht nicht</b></span>
+      </div>
+      <figcaption>Auf eine 9 passt eine zweite 9 oder etwas Höheres, auch mehrere gleiche auf einmal. Eine 6 ist zu niedrig.</figcaption>
+    </figure>
+
     <h2>Sonderkarten</h2>
-    <div class="scroll"><table>
-      <thead><tr><th>Karte</th><th>Wirkung</th><th>Wann spielbar</th></tr></thead>
-      <tbody>
-        <tr><td>2</td><td>Der Nächste darf alles legen.</td><td>immer, außer auf Joker</td></tr>
-        <tr><td>3</td><td>Der Nächste muss auf die Karte darunter antworten.</td><td>immer, auch auf Joker</td></tr>
-        <tr><td>7</td><td>Der Nächste muss 7 oder niedriger legen.</td><td>wenn sie passt</td></tr>
-        <tr><td>8</td><td>Pro 8 setzt ein Spieler aus.</td><td>wenn sie passt</td></tr>
-        <tr><td>10</td><td>Der Stapel kommt weg, du bist noch einmal dran.</td><td>immer, außer auf Joker</td></tr>
-        <tr><td>Joker</td><td>Der Nächste nimmt den Stapel auf. Nur eine 3 leitet weiter.</td><td>immer, außer auf Joker</td></tr>
-      </tbody>
-    </table></div>
+    <p>Sechs Karten haben eine eigene Wirkung. Im Spiel erkennst du sie an der Farbe.</p>
+    <section class="special">
+      <img src="./karten/2-herz.png" alt="Herz 2" width="48" height="64">
+      <div>
+        <h3>2: Neustart</h3>
+        <p>Der Nächste darf alles legen. <span class="note">Spielbar: immer, außer auf Joker.</span></p>
+        <div class="cards">
+          <span class="fan"><img src="./karten/koenig-pik.png" alt="Pik König" width="48" height="64"><img src="./karten/2-herz.png" alt="Herz 2" width="48" height="64"></span>
+          <i class="to" aria-label="danach">→</i>
+          <span class="ok"><img src="./karten/4-karo.png" alt="Karo 4" width="48" height="64"><b>geht</b></span>
+        </div>
+        <p class="caption">Der König zählt nicht mehr, sogar eine 4 passt.</p>
+      </div>
+    </section>
+    <section class="special">
+      <img src="./karten/3-kreuz.png" alt="Kreuz 3" width="48" height="64">
+      <div>
+        <h3>3: Weiterleiten</h3>
+        <p>Der Nächste muss auf die Karte darunter antworten. <span class="note">Spielbar: immer, auch auf Joker.</span></p>
+        <div class="cards">
+          <span class="fan"><img src="./karten/koenig-pik.png" alt="Pik König" width="48" height="64"><img src="./karten/3-kreuz.png" alt="Kreuz 3" width="48" height="64"></span>
+          <i class="to" aria-label="danach">→</i>
+          <span class="ok"><img src="./karten/ass-karo.png" alt="Karo Ass" width="48" height="64"><b>geht</b></span>
+          <span class="no"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><b>geht nicht</b></span>
+        </div>
+        <p class="caption">Es zählt weiter der König unter der 3.</p>
+      </div>
+    </section>
+    <section class="special">
+      <img src="./karten/7-pik.png" alt="Pik 7" width="48" height="64">
+      <div>
+        <h3>7: Runter</h3>
+        <p>Der Nächste muss 7 oder niedriger legen. <span class="note">Spielbar: wenn sie passt.</span></p>
+        <div class="cards">
+          <img src="./karten/7-pik.png" alt="Pik 7" width="48" height="64">
+          <i class="to" aria-label="danach">→</i>
+          <span class="ok"><img src="./karten/5-herz.png" alt="Herz 5" width="48" height="64"><b>geht</b></span>
+          <span class="no"><img src="./karten/bube-kreuz.png" alt="Kreuz Bube" width="48" height="64"><b>geht nicht</b></span>
+        </div>
+        <p class="caption">Nur dieses eine Mal geht es abwärts.</p>
+      </div>
+    </section>
+    <section class="special">
+      <img src="./karten/8-herz.png" alt="Herz 8" width="48" height="64">
+      <div>
+        <h3>8: Aussetzen</h3>
+        <p>Pro 8 setzt ein Spieler aus. <span class="note">Spielbar: wenn sie passt.</span></p>
+        <div class="cards">
+          <span class="fan"><img src="./karten/8-herz.png" alt="Herz 8" width="48" height="64"><img src="./karten/8-kreuz.png" alt="Kreuz 8" width="48" height="64"></span>
+          <i class="to" aria-label="danach">→</i>
+          <span class="say">2 Spieler setzen aus</span>
+        </div>
+        <p class="caption">Zwei Achten überspringen die nächsten beiden Spieler.</p>
+      </div>
+    </section>
+    <section class="special">
+      <img src="./karten/10-karo.png" alt="Karo 10" width="48" height="64">
+      <div>
+        <h3>10: Verbrennen</h3>
+        <p>Der Stapel kommt weg, du bist noch einmal dran. <span class="note">Spielbar: immer, außer auf Joker.</span></p>
+        <div class="cards">
+          <span class="fan"><img src="./karten/6-pik.png" alt="Pik 6" width="48" height="64"><img src="./karten/dame-herz.png" alt="Herz Dame" width="48" height="64"><img src="./karten/ass-kreuz.png" alt="Kreuz Ass" width="48" height="64"><img src="./karten/10-karo.png" alt="Karo 10" width="48" height="64"></span>
+          <i class="to" aria-label="danach">→</i>
+          <span class="say">Stapel weg</span>
+          <i class="to" aria-label="danach">→</i>
+          <span class="ok"><img src="./karten/4-pik.png" alt="Pik 4" width="48" height="64"><b>geht</b></span>
+        </div>
+        <p class="caption">Danach legst du auf den leeren Tisch, was du willst.</p>
+      </div>
+    </section>
+    <section class="special">
+      <img src="./karten/joker.png" alt="Joker" width="48" height="64">
+      <div>
+        <h3>Joker: Aufnehmen</h3>
+        <p>Der Nächste nimmt den Stapel auf. Nur eine 3 leitet weiter. <span class="note">Spielbar: immer, außer auf Joker.</span></p>
+        <div class="cards">
+          <img src="./karten/joker.png" alt="Joker" width="48" height="64">
+          <i class="to" aria-label="danach">→</i>
+          <span class="ok"><img src="./karten/3-karo.png" alt="Karo 3" width="48" height="64"><b>geht</b></span>
+          <span class="no"><img src="./karten/2-pik.png" alt="Pik 2" width="48" height="64"><b>geht nicht</b></span>
+          <span class="no"><img src="./karten/10-herz.png" alt="Herz 10" width="48" height="64"><b>geht nicht</b></span>
+        </div>
+        <p class="caption">Mit der 3 trifft es den Spieler danach. Ohne 3 nimmst du auf.</p>
+      </div>
+    </section>
 
     <h2>Bombe</h2>
     <p>Liegen vier Karten mit gleichem Wert direkt übereinander, kommt der Stapel weg. Wer die vierte gelegt hat, ist noch einmal dran. Die Karten dürfen von verschiedenen Spielern stammen.</p>
+    <figure>
+      <div class="cards">
+        <span class="fan"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><img src="./karten/9-pik.png" alt="Pik 9" width="48" height="64"><img src="./karten/9-karo.png" alt="Karo 9" width="48" height="64"><img src="./karten/9-kreuz.png" alt="Kreuz 9" width="48" height="64"></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="say">Stapel weg, nochmal dran</span>
+      </div>
+      <figcaption>Vier Neunen übereinander: Bombe! Liegt eine andere Karte dazwischen, zählt es nicht.</figcaption>
+    </figure>
 
     <h2>Endphase</h2>
     <p>Sind Nachziehstapel und Hand leer, spielst du deine offenen Karten. Danach deckst du pro Zug eine verdeckte Karte auf. Passt sie nicht, nimmst du sie mit dem Stapel auf die Hand und musst erst alle Handkarten wieder loswerden.</p>
+    <figure>
+      <div class="cards">
+        <span class="group"><span class="fan"><img src="./karten/6-karo.png" alt="Karo 6" width="48" height="64"><img src="./karten/bube-pik.png" alt="Pik Bube" width="48" height="64"></span><b>1. Hand</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="group"><span class="fan"><img src="./karten/koenig-herz.png" alt="Herz König" width="48" height="64"><img src="./karten/5-kreuz.png" alt="Kreuz 5" width="48" height="64"><img src="./karten/10-pik.png" alt="Pik 10" width="48" height="64"></span><b>2. offene</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="group"><span class="fan"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"></span><b>3. verdeckte</b></span>
+      </div>
+      <figcaption>In dieser Reihenfolge wirst du deine Karten los.</figcaption>
+    </figure>
 
     <h2 id="durak">Durak: der zweite Spielmodus</h2>
     <p>Durak ist für 2 bis 6 Spieler. Gespielt wird mit 36 Karten von 6 bis Ass. Wer am Ende als Einziger noch Karten hat, ist der Durak.</p>
@@ -82,6 +198,42 @@
       <li>Ist alles geschlagen, kommen die Karten weg und der Verteidiger greift an. Sonst nimmt er alle Karten auf und setzt mit dem Angriff aus.</li>
       <li>Danach füllen alle auf 6 Karten auf.</li>
     </ul>
+    <figure>
+      <div class="cards">
+        <span class="deck"><img src="./karten/9-pik-trumpf.png" alt="Pik 9 (Trumpf)" width="48" height="64"><img src="./karten/rueckseite.png" alt="verdeckte Karte" width="48" height="64"></span>
+      </div>
+      <figcaption>Trumpf ist die Farbe der offenen Karte unter dem Nachziehstapel, hier Pik. Trümpfe haben im Spiel einen goldenen Grund.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><b>Angriff</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="ok"><img src="./karten/dame-herz.png" alt="Herz Dame" width="48" height="64"><b>geht</b></span>
+        <span class="ok"><img src="./karten/6-pik-trumpf.png" alt="Pik 6 (Trumpf)" width="48" height="64"><b>geht</b></span>
+        <span class="no"><img src="./karten/dame-kreuz.png" alt="Kreuz Dame" width="48" height="64"><b>geht nicht</b></span>
+      </div>
+      <figcaption>Schlagen: Die Herz-Dame schlägt die Herz 9. Auch eine niedrige Trumpfkarte schlägt sie. Die Kreuz-Dame hat die falsche Farbe.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><img src="./karten/8-karo-normal.png" alt="Karo 8" width="48" height="64"><b>Angriff</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="group"><img src="./karten/8-kreuz-normal.png" alt="Kreuz 8" width="48" height="64"><b>du legst dazu</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="group"><img src="./karten/8-karo-normal.png" alt="Karo 8" width="48" height="64"><img src="./karten/8-kreuz-normal.png" alt="Kreuz 8" width="48" height="64"><b>für den Nächsten</b></span>
+      </div>
+      <figcaption>Weiterleiten: Du wirst mit einer 8 angegriffen und legst eine 8 dazu. Jetzt muss der nächste Spieler beide schlagen.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><span class="fan"><img src="./karten/9-herz.png" alt="Herz 9" width="48" height="64"><img src="./karten/dame-herz.png" alt="Herz Dame" width="48" height="64"></span><b>auf dem Tisch</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="ok"><img src="./karten/9-kreuz.png" alt="Kreuz 9" width="48" height="64"><b>geht</b></span>
+        <span class="ok"><img src="./karten/dame-karo.png" alt="Karo Dame" width="48" height="64"><b>geht</b></span>
+        <span class="no"><img src="./karten/koenig-karo.png" alt="Karo König" width="48" height="64"><b>geht nicht</b></span>
+      </div>
+      <figcaption>Nachlegen: Auf dem Tisch liegen eine 9 und eine Dame, also passen nur weitere Neunen und Damen.</figcaption>
+    </figure>
 
     <h2 id="arschloch">Arschloch: der dritte Spielmodus</h2>
     <p>Arschloch, auch Präsident genannt, ist für 3 bis 7 Spieler. Gespielt wird mit 52 Karten. Die 3 ist die niedrigste, über dem Ass steht noch die 2. Wer zuerst alle Karten los ist, wird Präsident, der Letzte ist das Arschloch.</p>
@@ -92,6 +244,31 @@
       <li>Will niemand mehr, kommen die Karten weg, und wer zuletzt gelegt hat, kommt raus. Eine 2 beendet den Stich sofort.</li>
       <li>Vor jeder weiteren Runde fragt der Präsident das Arschloch nach einem Wert, zum Beispiel nach Assen. Er bekommt bis zu zwei davon und gibt genauso viele beliebige Karten zurück. Er hat nur einen Versuch: Hat das Arschloch keine, fällt der Tausch aus. Ab 4 Spielern tauschen Vizepräsident und Vize-Arschloch genauso eine Karte.</li>
     </ul>
+    <figure class="small">
+      <div class="cards">
+        <img src="./karten/3-kreuz-normal.png" alt="Kreuz 3" width="48" height="64"><img src="./karten/4-herz.png" alt="Herz 4" width="48" height="64"><img src="./karten/5-pik.png" alt="Pik 5" width="48" height="64"><img src="./karten/6-karo.png" alt="Karo 6" width="48" height="64"><img src="./karten/7-kreuz-normal.png" alt="Kreuz 7" width="48" height="64"><img src="./karten/8-herz-normal.png" alt="Herz 8" width="48" height="64"><img src="./karten/9-pik.png" alt="Pik 9" width="48" height="64"><img src="./karten/10-karo-normal.png" alt="Karo 10" width="48" height="64"><img src="./karten/bube-kreuz.png" alt="Kreuz Bube" width="48" height="64"><img src="./karten/dame-herz.png" alt="Herz Dame" width="48" height="64"><img src="./karten/koenig-pik.png" alt="Pik König" width="48" height="64"><img src="./karten/ass-karo.png" alt="Karo Ass" width="48" height="64"><img src="./karten/2-pik-normal.png" alt="Pik 2" width="48" height="64">
+      </div>
+      <figcaption>Von niedrig nach hoch. Sonderkarten gibt es hier nicht, dafür ist die 2 die höchste Karte.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><span class="fan"><img src="./karten/5-herz.png" alt="Herz 5" width="48" height="64"><img src="./karten/5-kreuz.png" alt="Kreuz 5" width="48" height="64"></span><b>eröffnet</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="ok"><img src="./karten/9-karo.png" alt="Karo 9" width="48" height="64"><img src="./karten/9-pik.png" alt="Pik 9" width="48" height="64"><b>geht</b></span>
+        <i class="to" aria-label="danach">→</i>
+        <span class="ok"><img src="./karten/koenig-herz.png" alt="Herz König" width="48" height="64"><img src="./karten/koenig-kreuz.png" alt="Kreuz König" width="48" height="64"><b>geht</b></span>
+        <span class="no"><img src="./karten/ass-pik.png" alt="Pik Ass" width="48" height="64"><b>geht nicht</b></span>
+      </div>
+      <figcaption>Ein Stich: Mit zwei Fünfen eröffnet, also legen alle zwei Karten und immer höher. Ein einzelnes Ass geht nicht.</figcaption>
+    </figure>
+    <figure>
+      <div class="cards">
+        <span class="group"><span class="fan"><img src="./karten/ass-herz.png" alt="Herz Ass" width="48" height="64"><img src="./karten/ass-kreuz.png" alt="Kreuz Ass" width="48" height="64"></span><b>an den Präsidenten</b></span>
+        <i class="to" aria-label="gegen">⇄</i>
+        <span class="group"><span class="fan"><img src="./karten/4-pik.png" alt="Pik 4" width="48" height="64"><img src="./karten/6-herz.png" alt="Herz 6" width="48" height="64"></span><b>an das Arschloch</b></span>
+      </div>
+      <figcaption>Der Tausch: Der Präsident fragt nach Assen und bekommt zwei. Dafür gibt er zwei beliebige Karten zurück.</figcaption>
+    </figure>
 
     <p><a class="play" href="/">Jetzt spielen</a></p>
   </main>
@@ -99,6 +276,7 @@
     <a href="/regeln/">Regeln</a>
     <a href="/impressum/">Impressum</a>
     <a href="/datenschutz/">Datenschutz</a>
+    <a href="https://github.com/crooowned/scheisskopf" rel="noopener">GitHub</a>
   </footer>
 </body>
 </html>
