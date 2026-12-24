@@ -56,3 +56,12 @@ test('verlinkte Icons, Manifest und Vorschaubild gibt es', async () => {
   expect(files.size).toBe(8);
   for (const f of files) expect(await Bun.file(`${import.meta.dir}/../src/client/static/${f}`).exists()).toBe(true);
 });
+
+test('Regelseite: jedes Kartenbild gibt es und hat einen Alternativtext', async () => {
+  const cards = [...(await read('src/client/regeln/index.html')).matchAll(/<img [^>]+>/g)].map(m => m[0]);
+  expect(cards.length).toBeGreaterThan(0);
+  for (const img of cards) {
+    expect(img).toMatch(/ alt="[^"]+"/);
+    expect(await Bun.file(`${import.meta.dir}/../src/client/regeln/${/src="\.\/(.+?)"/.exec(img)![1]!}`).exists()).toBe(true);
+  }
+});

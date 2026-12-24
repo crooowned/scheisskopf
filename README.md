@@ -117,6 +117,7 @@ In `bun run dev` gibt es keinen Service Worker. Zum Ausprobieren `bun run build`
 - Die CSP in `docker/headers.conf` erlaubt nur den eigenen Server. Fremde Schriften, Skripte und Bilder blockiert der Browser.
 - Der nginx im Container schreibt keine Zugriffslogs. Zugesagt sind höchstens 14 Tage, das muss der vorgelagerte Proxy einhalten.
 - `src/client/static/` landet unverändert in `dist/`: `robots.txt`, `sitemap.xml`, Manifest, Vorschaubild `vorschau.png` (1200x630, erscheint beim Teilen eines Links), Lizenzen und die Icons. `bun run icons` erzeugt die Icons aus `render/art.ts`.
+- Die Kartenbilder der Regelseite kommen aus `render/cardArt.ts`. Nach Änderungen an den Karten oder neuen Bildern in `regeln/index.html`: `bun run regelkarten`.
 - `bun run banner` malt das Vorschaubild und die Bilder in `docs/` aus den Figuren und Karten des Spiels. Nur `docs/spiel.png` ist ein Bildschirmfoto. Ändert sich das Vorschaubild, am besten auch den Dateinamen ändern: Messenger und soziale Netze merken sich Bilder oft lange.
 
 ## Aufbau
@@ -145,7 +146,7 @@ src/client/
   render/           Three.js, Tisch, Karten, 3D-Titel, Schrift, Knöpfe, Textfelder
   table/            Kartenpositionen, Ruhelage der Karten im Stapel (pile) und Effekte
   ui/               Menü, Online und Lobby, Spieleliste, Zuschauer, Abstimmung, Spielanzeige, Regeln, Einstellungen, Ende
-scripts/      dev (Start von allem), sw (Service Worker beim Build), icons (Favicon und App-Symbole), banner (Vorschaubild und Bilder der README), traces (Vorlagen für Go-Tests), sounds (Töne und Ansagen über ElevenLabs), figures und cards (Bildübersicht der Emotes und Karten)
+scripts/      dev (Start von allem), sw (Service Worker beim Build), icons (Favicon und App-Symbole), banner (Vorschaubild und Bilder der README), traces (Vorlagen für Go-Tests), sounds (Töne und Ansagen über ElevenLabs), regelkarten (Kartenbilder der Regelseite), figures und cards (Bildübersicht der Emotes und Karten)
 sounds/       Seite zum Probehören
 docker/       nginx
 docs/         Bilder der README

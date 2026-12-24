@@ -183,3 +183,11 @@ export function drawMini(q: Ctx, c: Card, style: FaceStyle): void {
   rank(q, c.r, Math.round(12 - rankWidth(c.r) / 2), 4, fg, null);
   if (c.r === JOKER) art(q, 'head', 4, 17, 1, C.copper, C.amber); else stamp(q, PIPS[c.s]!, 8, 19, fg, null);
 }
+
+/** Rückseite, 48x64 */
+export function drawBack(q: Ctx): void {
+  plate(q, 48, 64, C.brown, 2); q.fillStyle = C.amber; q.fillRect(4, 4, 40, 56); q.fillStyle = C.brown; q.fillRect(5, 5, 38, 54);
+  q.fillStyle = C.copper;
+  for (let y = 6; y < 58; y++) for (let x = 6; x < 42; x++) if ((x + y) % 8 === 0 || (x - y + 64) % 8 === 0) q.fillRect(x, y, 1, 1);
+  q.fillStyle = C.brown; q.fillRect(13, 22, 22, 20); art(q, 'head', 16, 25, 1, C.amber, C.cream);
+}
