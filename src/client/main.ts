@@ -11,16 +11,20 @@ import { hoveredCard, joltPile, updateTargets } from './table/cards.ts';
 import { hoveredDurakCard, updateDurakTargets } from './table/durakCards.ts';
 import { drawEffects, resetEffects, shakeAmount } from './table/effects.ts';
 import { drawEmotes, resetEmotes } from './table/emotes.ts';
+import { drawMemos, updateMemos } from './table/memos.ts';
 import { layout, updateLayout } from './table/layout.ts';
 import { drawArschlochHud } from './ui/arschlochHud.ts';
 import { drawDurakHud } from './ui/durakHud.ts';
 import { drawEnd } from './ui/end.ts';
 import { drawGames } from './ui/games.ts';
 import { drawHud } from './ui/hud.ts';
+import { drawInvite, drawNote } from './ui/invite.ts';
+import { drawMic, drawTalk } from './ui/memo.ts';
 import { drawMenu, updateShowcase } from './ui/menu.ts';
 import { drawConnection, drawLobby, drawOnline } from './ui/online.ts';
 import { drawRules } from './ui/rules.ts';
 import { drawSettings } from './ui/settings.ts';
+import { drawShare } from './ui/share.ts';
 import { drawVote } from './ui/vote.ts';
 import { drawWatchers } from './ui/watchers.ts';
 
@@ -40,6 +44,8 @@ function frame(time: number): void {
   prev = time; app.now += dt;
   ui.clearRect(0, 0, size.W, size.H);
   clearButtons();
+
+  updateMemos();
 
   const view = app.view, t = table(), d = durakTable(), a = arschlochTable();
   let hover = null;
@@ -65,18 +71,23 @@ function frame(time: number): void {
   }
   updateShowcase(!view && app.screen === 'menu' && !online.room, dt);
   if (view?.status !== 'end') drawEffects(dt);
-  if (view?.status === 'game') drawEmotes(view);
-  browse(!view && !online.room && app.screen !== 'menu');
+  if (view?.status === 'game') { drawEmotes(view); drawMemos(view); }
+  drawTalk();
+  browse(!view && !online.room && (app.screen === 'online' || app.screen === 'games'));
   if (!view && online.room) drawLobby(online.room);
   else if (!view && app.screen === 'games') drawGames();
   else if (!view && app.screen === 'online') drawOnline();
+  else if (!view && app.screen === 'invite') drawInvite();
   else if (!view) drawMenu();
   else if (view.status === 'vote') drawVote(view);
   else if (view.status === 'end') { drawEnd(view); drawEffects(dt); }
   drawConnection();
+  drawNote();
   if (app.overlay === 'rules') drawRules();
   else if (app.overlay === 'settings') drawSettings();
   else if (app.overlay === 'watchers') drawWatchers();
+  else if (app.overlay === 'share') drawShare();
+  else if (app.overlay === 'mic') drawMic();
   syncFields();
   // Impressum und Datenschutz: im Menü immer da, sonst wären sie Tisch und Fenstern im Weg
   const covered = !!view || !!online.room || app.screen !== 'menu' || !!app.overlay;

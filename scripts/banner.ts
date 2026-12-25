@@ -1,17 +1,19 @@
 /**
  * Malt die Werbebilder aus den Figuren, Karten und der Schrift des Spiels: bun run banner
  *   src/client/static/vorschau.png   Vorschau beim Teilen eines Links, 1200x630 (og:image)
+ *   src/client/static/einladung-*.png  dasselbe für den Einladungslink, eins je Spiel
  *   docs/banner.png                  Kopf der README
  *   docs/karten.png                  Sonderkarten für die README
  *   docs/spielen.png                 Knopf zum Spiel für die README
  */
-import { art, SUITS } from '../src/client/render/art.ts';
-import { drawCard } from '../src/client/render/cardArt.ts';
+import { drawCard, type FaceStyle } from '../src/client/render/cardArt.ts';
 import { drawFigure, FIGURE } from '../src/client/render/figure.ts';
-import { GLYPHS, glyphs, textW } from '../src/client/render/font.ts';
+import { glyphs, textW } from '../src/client/render/font.ts';
 import { C, shade } from '../src/client/render/palette.ts';
 import type { Ctx } from '../src/client/render/pixels.ts';
-import type { Emote } from '../src/shared/protocol.ts';
+import { felt as drawFelt, line as drawLine, plaque, tableEdge, title as drawTitle, wordmark } from '../src/client/render/poster.ts';
+import type { Emote, Mode } from '../src/shared/protocol.ts';
+import { MODES } from '../src/shared/modes.ts';
 import { encode } from './png.ts';
 
 type Draw = (q: Ctx) => void;
@@ -51,49 +53,12 @@ class Picture {
   save(path: string): Promise<number> { return Bun.write(path, encode(this.w, this.h, this.raw)); }
 }
 
-/** Filz mit Lichtkegel, Kartenfarben und Holzrahmen wie in render/backdrop.ts */
-function felt(p: Picture, k: number): void {
-  const { w, h } = p, W = Math.ceil(w / k), H = Math.ceil(h / k), q = p.pen(0, 0, k), faint = p.pen(0, 0, k, 0.045);
-  p.rect(0, 0, w, h, '#12302e');
-  ([[1.02, '#163a35'], [0.76, '#1a453c'], [0.5, '#1f5043']] as const).forEach(([size, col]) => {
-    q.fillStyle = col;
-    for (let y = 0; y < H; y++) { const s = 1 - ((y - H * 0.42) / (H * 0.7 * size)) ** 2, half = Math.round(W * 0.56 * size * Math.sqrt(Math.max(0, s))); q.fillRect(Math.round(W / 2) - half, y, half * 2, 1); }
-  });
-  for (let j = 0, y = 12; y < H; y += 26, j++) for (let i = 0, x = j % 2 ? 8 : 24; x < W; x += 32, i++) art(faint, SUITS[(i + j) % 4]!, x, y, 1, '#ffffff');
-  for (const [d, col] of [[0, '#43252a'], [1, '#43252a'], [2, C.copper]] as const) { q.fillStyle = col; q.fillRect(d, d, W - 2 * d, 1); q.fillRect(d, H - 1 - d, W - 2 * d, 1); q.fillRect(d, d, 1, H - 2 * d); q.fillRect(W - 1 - d, d, 1, H - 2 * d); }
-}
-
-const TITLE = 'SCHEIẞKOPF', SPLIT = 6;
-/** Schriftzug mit Schräge und Tiefe, x = Mitte. k durch 6 teilbar, damit die Kanten glatt bleiben */
-function title(p: Picture, x: number, y: number, k: number): void {
-  const cells: { x: number; y: number; col: string; on: (dx: number, dy: number) => boolean }[] = [], edge = k / 6;
-  let left = Math.round(x - textW(TITLE, k) / 2);
-  [...TITLE].forEach((ch, i) => {
-    const g = GLYPHS[ch]!, on = (a: number, b: number) => a >= 0 && a < g.w && b >= 0 && b < 7 && !!(g.rows[b]! & (16 >> (a + g.l)));
-    for (let b = 0; b < 7; b++) for (let a = 0; a < g.w; a++) if (on(a, b)) cells.push({ x: left + a * k, y: y + b * k, col: i < SPLIT ? C.cream : C.amber, on: (dx, dy) => on(a + dx, b + dy) });
-    left += (g.w + 1) * k;
-  });
-  for (const c of cells) p.rect(c.x - 2 * edge, c.y - 2 * edge, k + 4 * edge, k + 9 * edge, C.ink);
-  for (const c of cells) p.rect(c.x - edge, c.y - edge, k + 2 * edge, k + 7 * edge, C.brown);
-  for (const c of cells) p.rect(c.x, c.y + k, k, 4 * edge, shade(c.col, -0.5));
-  for (const c of cells) {
-    p.rect(c.x, c.y, k, k, c.col);
-    if (!c.on(0, 1)) p.rect(c.x, c.y + k - edge, k, edge, shade(c.col, -0.25));
-    if (!c.on(1, 0)) p.rect(c.x + k - edge, c.y, edge, k, shade(c.col, -0.15));
-    if (!c.on(-1, 0)) p.rect(c.x, c.y, edge, k, shade(c.col, 0.4));
-    if (!c.on(0, -1)) p.rect(c.x, c.y, k, edge, shade(c.col, 0.7));
-  }
-}
-
-/** Zentrierte Zeile mit Schatten */
-function line(p: Picture, s: string, x: number, y: number, k: number, col: string): void {
-  const left = Math.round(x - textW(s, k) / 2);
-  glyphs(p.pen(left, y + k, 1), s, 0, 0, k, C.ink); glyphs(p.pen(left + k, y + k, 1), s, 0, 0, k, C.ink);
-  glyphs(p.pen(left, y, 1), s, 0, 0, k, col);
-}
+const felt = (p: Picture, k: number) => drawFelt(p.pen(0, 0, k), p.pen(0, 0, k, 0.045), Math.ceil(p.w / k), Math.ceil(p.h / k));
+const title = (p: Picture, x: number, y: number, k: number) => drawTitle(p.pen(0, 0, 1), 'SCHEIẞKOPF', 6, x, y, k);
+const line = (p: Picture, s: string, x: number, y: number, k: number, col: string) => drawLine(p.pen(0, 0, 1), s, x, y, k, col);
 
 const figure = (p: Picture, avatar: number, emote: Emote, t: number, x: number, y: number, k: number) => p.sprite(FIGURE.w, FIGURE.h, q => drawFigure(q, avatar, emote, t), { x, y, k });
-const card = (p: Picture, r: number, s: number, at: Place) => p.sprite(48, 64, q => drawCard(q, { id: 0, r, s }, 'special', null), at, at.k * 2);
+const card = (p: Picture, r: number, s: number, at: Place, style: FaceStyle = 'special') => p.sprite(48, 64, q => drawCard(q, { id: 0, r, s }, style, null), at, at.k * 2);
 
 const SLOGAN = 'Einer verliert immer.', CHEERS = 0.8, RAGE = 1.15;
 
@@ -106,6 +71,24 @@ const SLOGAN = 'Einer verliert immer.', CHEERS = 0.8, RAGE = 1.15;
   figure(p, 0, 'prost', CHEERS, 188, 462, 5);
   figure(p, 1, 'wuetend', RAGE, 1012, 462, 5);
   await p.save('src/client/static/vorschau.png');
+}
+
+/** Einladung: zwei Figuren und drei Karten je Spiel */
+const INVITE: Record<Mode, { left: [number, Emote, number]; right: [number, Emote, number]; cards: [number, number, FaceStyle][] }> = {
+  scheisskopf: { left: [0, 'prost', CHEERS], right: [1, 'wuetend', RAGE], cards: [[2, 1, 'special'], [15, 0, 'special'], [10, 0, 'special']] },
+  durak: { left: [2, 'prost', CHEERS], right: [4, 'wuetend', RAGE], cards: [[12, 2, 'plain'], [14, 1, 'trump'], [6, 0, 'plain']] },
+  arschloch: { left: [6, 'auslachen', 0.8], right: [5, 'wuetend', RAGE], cards: [[3, 3, 'plain'], [2, 0, 'plain'], [13, 2, 'plain']] },
+};
+
+for (const mode of MODES) { // WhatsApp zeigt manchmal nur das mittlere Quadrat: Alles Wichtige steht zwischen x = 300 und 900
+  const p = new Picture(1200, 630), { left, right, cards } = INVITE[mode], q = p.pen(0, 0, 1), one = mode === 'durak';
+  felt(p, 3);
+  tableEdge(q, 1200, 380, [176, 1010], () => { figure(p, ...left, 176, 380, 6); figure(p, ...right, 1010, 380, 6); });
+  line(p, 'Du bist eingeladen!', 600, 38, 5, C.sand);
+  const under = wordmark(q, mode, 600, one ? 110 : 94, 18);
+  cards.forEach(([r, s, style], i) => { const off = i - 1; card(p, r, s, { x: 600 + off * 150, y: under + (one ? 144 : 86) + off * off * 10, k: one ? 4 : 3, rz: off * 0.14 }, style); });
+  plaque(q, 'Komm an den Tisch!', 600, 522, 596, 76, 6, C.amber);
+  await p.save(`src/client/static/einladung-${mode}.png`);
 }
 
 { // README: der ganze Stammtisch, einer hat verloren

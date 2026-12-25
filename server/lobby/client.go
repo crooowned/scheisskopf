@@ -14,16 +14,18 @@ import (
 )
 
 const (
-	maxMessage = 4096
+	maxMessage = 4096 // bis zum hello, danach passt auch ein Sprachmemo durch (maxVoiceMessage)
 	pingEvery  = 25 * time.Second
 	timeout    = 10 * time.Second
 )
 
 // client ist eine WebSocket-Verbindung.
 type client struct {
-	out  chan []byte
-	stop context.CancelFunc
-	p    *player // nil bis zum hello
+	out chan []byte
+	// voice: Sprachmemos, die noch geschrieben werden. Eigene Schlange, damit sie nichts anderes verdrängen.
+	voice chan []byte
+	stop  context.CancelFunc
+	p     *player // nil bis zum hello
 	// origin: Adresse des Spiels aus Sicht des Browsers
 	origin string
 }
@@ -54,10 +56,12 @@ type request struct {
 	Type   string                `json:"type"`
 	Name   string                `json:"name"`
 	Token  string                `json:"token"`
+	Code   string                `json:"code"`
 	Max    int                   `json:"max"`
 	Mode   string                `json:"mode"`
 	Seat   int                   `json:"seat"`
 	Emote  string                `json:"emote"`
+	Audio  string                `json:"audio"`
 	Action json.RawMessage       `json:"action"`
 	On     bool                  `json:"on"`
 	Sub    *webpush.Subscription `json:"sub"`
@@ -73,7 +77,7 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 	ws.SetReadLimit(maxMessage)
 	ctx, cancel := context.WithCancel(r.Context())
 	defer cancel()
-	c := &client{out: make(chan []byte, 128), stop: cancel, origin: "https://" + r.Host}
+	c := &client{out: make(chan []byte, 128), voice: make(chan []byte, voiceQueue), stop: cancel, origin: "https://" + r.Host}
 	go c.write(ctx, ws)
 	defer func() {
 		h.mu.Lock()
@@ -90,6 +94,9 @@ func (h *Hub) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 			return
 		}
 		h.handle(c, req)
+		if c.p != nil {
+			ws.SetReadLimit(maxVoiceMessage)
+		}
 	}
 }
 
@@ -97,7 +104,7 @@ func (c *client) write(ctx context.Context, ws *websocket.Conn) {
 	defer c.stop()
 	ping := time.NewTicker(pingEvery)
 	defer ping.Stop()
-	limited := func(fn func(context.Context) error) error {
+	limited := func(timeout time.Duration, fn func(context.Context) error) error {
 		wait, done := context.WithTimeout(ctx, timeout)
 		defer done()
 		return fn(wait)
@@ -112,9 +119,11 @@ func (c *client) write(ctx context.Context, ws *websocket.Conn) {
 				ws.Close(websocket.StatusNormalClosure, "")
 				return
 			}
-			err = limited(func(ctx context.Context) error { return ws.Write(ctx, websocket.MessageText, b) })
+			err = limited(timeout, func(ctx context.Context) error { return ws.Write(ctx, websocket.MessageText, b) })
+		case b := <-c.voice:
+			err = limited(voiceTimeout, func(ctx context.Context) error { return ws.Write(ctx, websocket.MessageText, b) })
 		case <-ping.C:
-			err = limited(ws.Ping)
+			err = limited(timeout, ws.Ping)
 		}
 		if err != nil {
 			return
@@ -155,6 +164,9 @@ func (h *Hub) dispatch(c *client, req request) error {
 	case "mode":
 		return h.setMode(p, req.Mode)
 	case "join":
+		if req.Code != "" {
+			return h.joinCode(p, req.Code)
+		}
 		return h.join(p, req.Name)
 	case "watch":
 		return h.watchRoom(p, req.Name)
@@ -180,6 +192,8 @@ func (h *Hub) dispatch(c *client, req request) error {
 		return nil
 	case "emote":
 		return h.emote(p, req.Emote)
+	case "voice":
+		return h.voice(p, req.Audio)
 	case "action":
 		if p.room == nil || p.room.table == nil {
 			return errNotNow

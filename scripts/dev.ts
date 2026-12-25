@@ -1,6 +1,6 @@
 /**
  * bun run dev: startet Frontend und Go-Backend zusammen.
- * Der Browser spricht nur mit einem Port. /ws wird hier zum Backend durchgereicht, im Betrieb macht das nginx.
+ * Der Browser spricht nur mit einem Port. /ws und /t/ werden hier zum Backend durchgereicht, im Betrieb macht das nginx.
  */
 import { watch } from 'node:fs';
 import { networkInterfaces } from 'node:os';
@@ -53,6 +53,7 @@ const web = Bun.serve({
   async fetch(req, server) {
     const { pathname } = new URL(req.url);
     if (pathname === '/ws' && server.upgrade(req, { data: { up: null, early: [] } })) return;
+    if (/^\/t\//i.test(pathname)) return fetch(`http://127.0.0.1:${backendPort}${pathname}`, { headers: { Host: req.headers.get('host') ?? '' } });
     // robots.txt, sitemap.xml und Bilder liegen im Betrieb direkt in dist/
     const file = Bun.file(`${import.meta.dir}/../src/client/static/${pathname.split('/').pop()}`);
     if (await file.exists()) return new Response(file);

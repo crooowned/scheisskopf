@@ -19,7 +19,10 @@ self.addEventListener('fetch', e => {
   const { request } = e;
   if (request.method !== 'GET' || new URL(request.url).origin !== location.origin) return;
   // Seite: zuerst vom Server, damit Updates sofort da sind. Der Rest hat einen Hash im Namen und kommt aus dem Cache.
-  if (request.mode === 'navigate') e.respondWith(fetch(request).catch(async () => (await caches.match(request, { ignoreSearch: true })) ?? (await caches.match('/')) ?? Response.error()));
+  // Ein Einladungslink ohne Netz landet trotzdem im Spiel: Unter /t/ fände die Startseite ihre Dateien nicht.
+  const code = /^\/t\/(\w+)/i.exec(new URL(request.url).pathname)?.[1];
+  if (code) e.respondWith(fetch(request).catch(() => Response.redirect(`/?t=${code}`)));
+  else if (request.mode === 'navigate') e.respondWith(fetch(request).catch(async () => (await caches.match(request, { ignoreSearch: true })) ?? (await caches.match('/')) ?? Response.error()));
   else e.respondWith(caches.match(request).then(hit => hit ?? fetch(request)));
 });
 

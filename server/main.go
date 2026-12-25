@@ -1,4 +1,4 @@
-// Server für Scheißkopf: WebSocket unter /ws, dazu wahlweise die fertigen Dateien des Clients.
+// Server für Scheißkopf: WebSocket unter /ws, Einladungen unter /t/, dazu wahlweise die fertigen Dateien des Clients.
 package main
 
 import (
@@ -14,7 +14,10 @@ import (
 
 func main() {
 	mux := http.NewServeMux()
-	mux.Handle("/ws", lobby.NewHub())
+	hub := lobby.NewHub()
+	mux.Handle("/ws", hub)
+	mux.HandleFunc("GET /t/{code...}", hub.Invite)
+	mux.HandleFunc("GET /T/{code...}", hub.Invite) // im Spiel steht der Link in Großbuchstaben
 	mux.HandleFunc("/healthz", func(w http.ResponseWriter, _ *http.Request) { io.WriteString(w, "ok") })
 	if dir := os.Getenv("STATIC_DIR"); dir != "" {
 		mux.Handle("/", http.FileServer(http.Dir(dir)))

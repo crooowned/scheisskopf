@@ -1,5 +1,6 @@
 import { expect, test } from 'bun:test';
 import { createHash } from 'node:crypto';
+import { MODES } from '../src/shared/modes.ts';
 
 const read = (path: string) => Bun.file(`${import.meta.dir}/../${path}`).text();
 const PAGES = ['', 'regeln/', 'impressum/', 'datenschutz/'];
@@ -9,6 +10,10 @@ test('CSP erlaubt genau das Inline-Skript aus index.html', async () => {
   expect(inline).toHaveLength(1);
   const hash = createHash('sha256').update(inline[0]!).digest('base64');
   expect(await read('docker/headers.conf')).toContain(`script-src 'self' 'sha256-${hash}';`);
+});
+
+test('das Mikrofon ist nur für die eigene Seite freigegeben, Kamera und Standort gar nicht', async () => {
+  expect(await read('docker/headers.conf')).toContain('Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;');
 });
 
 test('jede Seite hat Metadaten, Pflichtlinks und steht in der Sitemap', async () => {
@@ -64,4 +69,20 @@ test('Regelseite: jedes Kartenbild gibt es und hat einen Alternativtext', async 
     expect(img).toMatch(/ alt="[^"]+"/);
     expect(await Bun.file(`${import.meta.dir}/../src/client/regeln/${/src="\.\/(.+?)"/.exec(img)![1]!}`).exists()).toBe(true);
   }
+});
+
+test('Einladungsbilder: je Spiel eins, 1200x630 und klein genug für WhatsApp', async () => {
+  const server = await read('server/lobby/invite.go');
+  expect(server).toContain('/einladung-"+r.mode+".png"');
+  for (const name of ['vorschau', ...MODES.map(m => `einladung-${m}`)]) {
+    const png = Buffer.from(await Bun.file(`${import.meta.dir}/../src/client/static/${name}.png`).arrayBuffer());
+    expect(png.toString('latin1', 1, 4)).toBe('PNG');
+    expect([png.readUInt32BE(16), png.readUInt32BE(20)]).toEqual([1200, 630]);
+    expect(png.length).toBeLessThan(300_000);
+  }
+});
+
+test('nginx reicht Einladungen mit Sicherheits-Headern und Host an den Server weiter', async () => {
+  const block = /location ~\* \^\/t\/ \{([\s\S]*?)\}/.exec(await read('docker/nginx.conf'))![1]!;
+  for (const part of ['include /etc/nginx/headers.conf;', 'proxy_pass $backend;', 'proxy_set_header Host $http_host;']) expect(block).toContain(part);
 });

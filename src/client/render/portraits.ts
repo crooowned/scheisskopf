@@ -17,11 +17,11 @@ const FIGURES: Figure[] = [
   { bg: C.leaf, hair: C.brown, mullet: true, stache: C.brown } // Manni
 ];
 
-/** 24x24-Porträt. mood: -1 = sauer, 0 = neutral, 1 = froh */
-export function portrait(q: CanvasRenderingContext2D, x: number, y: number, avatar: number, mood = 0, blink = false): void {
+/** 24x24-Porträt. mood: -1 = sauer, 0 = neutral, 1 = froh. mouth: offener Mund beim Sprechen, 0 = zu bis 3 Pixel */
+export function portrait(q: CanvasRenderingContext2D, x: number, y: number, avatar: number, mood = 0, blink = false, mouth = 0): void {
   const R = (a: number, b: number, w: number, h: number, c: string) => { q.fillStyle = c; q.fillRect(x + a, y + b, w, h); };
   const f = FIGURES[avatar];
-  if (!f) { R(0, 0, 24, 24, C.amber); art(q, 'head', x + 4, y + 5, 1, C.brown, C.copper); return; }
+  if (!f) { R(0, 0, 24, 24, C.amber); art(q, 'head', x + 4, y + 5, 1, C.brown, C.copper); if (mouth) R(9, 17, 7, mouth, C.ink); return; }
   R(0, 0, 24, 24, f.bg); R(0, 0, 24, 9, shade(f.bg, 0.1)); R(0, 20, 24, 4, shade(f.bg, -0.2));
   if (f.big) R(2, 2, 20, 18, f.hair);
   if (f.bob) R(3, 3, 18, 17, f.hair);
@@ -40,7 +40,8 @@ export function portrait(q: CanvasRenderingContext2D, x: number, y: number, avat
   R(11, 13, 2, 3, C.copper);
   if (f.stache) R(8, 16, 8, 2, f.stache);
   const lip = f.lips ? C.red : C.wine;
-  if (mood > 0) { R(9, 17, 6, 1, lip); R(10, 18, 4, 1, C.cream); R(8, 16, 1, 1, lip); R(15, 16, 1, 1, lip); }
+  if (mouth) { R(9, 17, 6, mouth + 1, lip); R(10, 17, 4, mouth, C.ink); }
+  else if (mood > 0) { R(9, 17, 6, 1, lip); R(10, 18, 4, 1, C.cream); R(8, 16, 1, 1, lip); R(15, 16, 1, 1, lip); }
   else if (mood < 0) { R(10, 17, 4, 1, lip); R(9, 18, 1, 1, lip); R(14, 18, 1, 1, lip); }
   else R(10, 18, 4, 1, lip);
 }
