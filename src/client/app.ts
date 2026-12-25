@@ -7,7 +7,7 @@ import type { GameState, Player } from '../shared/state.ts';
 import type { Connection } from './net/connection.ts';
 import type { CardView } from './render/cardView.ts';
 
-export type Overlay = 'rules' | 'settings' | 'watchers';
+export type Overlay = 'rules' | 'settings' | 'watchers' | 'mic';
 
 /** Zustand des Clients. Was am Tisch gilt, steht allein in `view` und kommt vom Tisch. */
 export const app = {

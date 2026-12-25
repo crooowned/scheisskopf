@@ -24,6 +24,7 @@
 - 🌍 **Online mit Freunden.** Namen eingeben, Lobby aufmachen, loslegen. Fehlt jemand, setzt sich ein Bot dazu.
 - 👀 **Zuschauen erlaubt.** Wer schon raus ist oder zu spät kommt, schaut bei laufenden Partien zu.
 - 🍺 **Emotes mit Ton.** Anstoßen, wenn es läuft. Auf den Tisch hauen, wenn nicht.
+- 🎙️ **Kurz was durchsagen.** Online den Sprechknopf halten, reden, loslassen, und der ganze Tisch hört es.
 - 📱 **Als App aufs Handy.** Gegen Bots auch ohne Netz, online mit Mitteilung, wenn du dran bist.
 - 🔒 **Kein Konto, kein Tracking.** Ein Name genügt.
 
@@ -95,6 +96,7 @@ Ein nginx ist als Einziges von außen erreichbar. Er liefert den Client aus und 
 - Bricht die Verbindung ab, verbindet sich der Client neu. Nach 20 Sekunden spielt ein Bot weiter, bis der Mensch zurück ist.
 - Die Liste zeigt jeden Raum, private Räume gibt es nicht. Zuschauer sehen keine einzige Hand. Alle im Raum sehen ein Auge mit der Zahl der Zuschauer, ein Tipp darauf zeigt die Namen.
 - Emotes sehen alle am Tisch. Auch Zuschauer dürfen, ihre Figur erscheint mit Namen am linken Rand.
+- Sprachmemos (Sprechknopf oder Taste V halten, höchstens 8 Sekunden) hören alle anderen im Raum. Sprechen darf nur, wer mitspielt. Der Client schickt IMA-ADPCM mit 16 kHz, der Server prüft die Größe, reicht weiter und speichert nichts. Wer eine langsame Verbindung hat oder die App nicht offen, bekommt sie nicht.
 - Geht der Host, wird der nächste Mitspieler Host.
 - Alles liegt im Arbeitsspeicher. Ein Neustart des Servers beendet laufende Partien.
 - Es gibt noch kein Zeitlimit pro Zug.
@@ -107,6 +109,8 @@ Das Spiel ist eine PWA. Nötig ist **HTTPS**, nur `localhost` geht auch ohne. De
 - **iPhone und iPad (Safari, ab iOS 16.4 mit Mitteilungen):** Teilen, dann „Zum Home-Bildschirm“.
 
 Gegen Bots läuft die App auch offline. **Mitteilungen** schaltet jeder selbst in den Einstellungen ein, auf iOS erst in der installierten App. Sie kommen, wenn eine Online-Partie losgeht oder man dran ist und die App nicht offen hat. Einzurichten ist nichts: Der Server erzeugt seinen Schlüssel beim Start, die Clients melden sich danach neu an. Er muss dafür die Push-Dienste von Google, Apple, Mozilla und Microsoft erreichen.
+
+Auch das Mikrofon für Sprachmemos gibt der Browser nur über HTTPS oder auf `localhost` frei. Sonst fehlt der Sprechknopf.
 
 In `bun run dev` gibt es keinen Service Worker. Zum Ausprobieren `bun run build` und `bun run start`.
 
@@ -127,7 +131,7 @@ server/       Go-Backend
   game/         Regeln, Spielstand, Bots von Scheißkopf
   durak/        dasselbe für Durak
   arschloch/    dasselbe für Arschloch
-  lobby/        Tisch (Ablauf, Tempo), Räume, Spieleliste, WebSocket, Mitteilungen (push)
+  lobby/        Tisch (Ablauf, Tempo), Räume, Spieleliste, WebSocket, Sprachmemos (voice), Mitteilungen (push)
 src/shared/   Spiellogik im Client, für Bot-Partien ohne Server und für Hinweise beim Legen
   cards, state      Karten und Spielstand (reine Daten)
   rules, game, bot  Regeln, Aktionen, Bots
@@ -139,8 +143,10 @@ src/shared/   Spiellogik im Client, für Bot-Partien ohne Server und für Hinwei
   arschloch/        dasselbe für Arschloch
 src/client/
   app, controller, input   Zustand, Züge, Maus und Tastatur
-  settings          Ton, Ansagen, Ausrufe, Effekte an oder aus (localStorage)
+  settings          Ton, Ansagen, Ausrufe, Sprachmemos, Effekte an oder aus (localStorage)
   audio, sounds/    Ton abspielen, Tondateien (erzeugt)
+  hold              Knöpfe zum Gedrückthalten
+  memo/             Sprachmemos: Mikrofon, Ablauf der Aufnahme, Zuschneiden, Tonformat, Warteschlange
   net/              local: Tisch im Browser, online: Verbindung zum Server, push: Mitteilungen
   sw.js             Service Worker: offline, Mitteilungen anzeigen
   render/           Three.js, Tisch, Karten, 3D-Titel, Schrift, Knöpfe, Textfelder

@@ -1,6 +1,7 @@
 import { app, watching } from './app.ts';
 import { play, unlockAudio } from './audio.ts';
 import { changeSetting, clickCard, layArschloch, layDurak, laySelection, openOverlay } from './controller.ts';
+import { holdPointer, initHold } from './hold.ts';
 import { canvas, size } from './render/stage.ts';
 import { hoveredButton, mainButton, mouse, spaceButton } from './render/widgets.ts';
 import { overDurakTable } from './ui/durakHud.ts';
@@ -17,11 +18,13 @@ function track(e: PointerEvent): void {
 }
 
 export function initInput(): void {
+  initHold();
   canvas.addEventListener('pointermove', track);
   canvas.addEventListener('pointerleave', () => { mouse.x = mouse.y = -99; });
   canvas.addEventListener('pointerdown', e => {
     track(e); unlockAudio();
     const b = hoveredButton();
+    if (b?.on && b.hold) { holdPointer(e, b); return; }
     if (b) { if (b.on) { play('karte-waehlen'); b.fn(); } else play('ungueltig'); return; }
     closeEmotes();
     const card = hoveredCard() ?? hoveredDurakCard() ?? hoveredArschlochCard();

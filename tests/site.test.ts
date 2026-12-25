@@ -11,6 +11,10 @@ test('CSP erlaubt genau das Inline-Skript aus index.html', async () => {
   expect(await read('docker/headers.conf')).toContain(`script-src 'self' 'sha256-${hash}';`);
 });
 
+test('das Mikrofon ist nur für die eigene Seite freigegeben, Kamera und Standort gar nicht', async () => {
+  expect(await read('docker/headers.conf')).toContain('Permissions-Policy "camera=(), microphone=(self), geolocation=()" always;');
+});
+
 test('jede Seite hat Metadaten, Pflichtlinks und steht in der Sitemap', async () => {
   const sitemap = await read('src/client/static/sitemap.xml'), titles = new Set<string>();
   for (const page of PAGES) {

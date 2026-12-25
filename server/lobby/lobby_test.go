@@ -28,6 +28,7 @@ type tester struct {
 	errs   []string
 	list   []listedRoom
 	emotes []string
+	voices []string
 }
 
 type incoming struct {
@@ -38,6 +39,7 @@ type incoming struct {
 	Event         map[string]any
 	Seat          int
 	Name, Emote   string
+	Audio         string
 }
 
 func setup(t *testing.T) (*Hub, string) {
@@ -85,6 +87,8 @@ func (c *tester) next() bool {
 		c.list = m.Rooms
 	case "emote":
 		c.emotes = append(c.emotes, fmt.Sprint(m.Seat, m.Name, m.Emote))
+	case "voice":
+		c.voices = append(c.voices, fmt.Sprint(m.Seat, m.Name, len(m.Audio)))
 	case "error":
 		c.errs = append(c.errs, m.Message)
 	case "update":

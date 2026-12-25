@@ -1,4 +1,5 @@
 import { calm } from '../app.ts';
+import type { Hold } from '../hold.ts';
 import { ART, art, type ArtName } from './art.ts';
 import { text, textW } from './font.ts';
 import { C, shade } from './palette.ts';
@@ -7,13 +8,16 @@ import { size, ui } from './stage.ts';
 /** Mausposition in Spielpixeln */
 export const mouse = { x: -99, y: -99 };
 
-export interface Button { x: number; y: number; w: number; h: number; fn: () => void; on: boolean; main: boolean; /** Der Knopf für den eigenen Zug, auch mit der Leertaste */ space: boolean }
+export interface Button { x: number; y: number; w: number; h: number; fn: () => void; on: boolean; main: boolean; /** Der Knopf für den eigenen Zug, auch mit der Leertaste */ space: boolean; /** Statt fn: Knopf zum Gedrückthalten, siehe hold.ts */ hold?: Hold }
 /** Knöpfe des aktuellen Bildes. Werden beim Zeichnen angemeldet. */
 let buttons: Button[] = [];
 export const clearButtons = () => { buttons = []; for (const f of fields.values()) f.used = false; };
 export const mainButton = () => buttons.find(b => b.main && b.on);
 /** Knopf für die Leertaste: der eigene Zug, sonst der Hauptknopf des Fensters */
 export const spaceButton = () => buttons.find(b => b.space && b.on) ?? mainButton();
+
+/** Knopf für die Taste V */
+export const holdButton = () => buttons.find(b => b.hold && b.on);
 
 /** Mit Maus gibt es wohl auch eine Tastatur */
 const desktop = matchMedia('(hover: hover) and (pointer: fine)');
@@ -35,8 +39,8 @@ export function box(x: number, y: number, w: number, h: number, fill: string, li
 
 const LIGHT: ReadonlySet<string> = new Set([C.amber, C.leaf, C.teal, C.sand, C.skin]);
 
-export function button(x: number, y: number, w: number, h: number, label: string, fn: () => void, { on = true, main = false, col = C.amber as string, icon = null as ArtName | null, /** Kurzer Text neben dem Symbol */ tag = '', /** Schrift nie vergrößern, damit Knöpfe einer Reihe gleich aussehen */ small = false, space = false } = {}): void {
-  const b = { x: Math.round(x), y: Math.round(y), w, h, fn, on, main, space };
+export function button(x: number, y: number, w: number, h: number, label: string, fn: () => void, { on = true, main = false, col = C.amber as string, icon = null as ArtName | null, /** Kurzer Text neben dem Symbol */ tag = '', /** Schrift nie vergrößern, damit Knöpfe einer Reihe gleich aussehen */ small = false, space = false, hold = undefined as Hold | undefined } = {}): void {
+  const b = { x: Math.round(x), y: Math.round(y), w, h, fn, on, main, space, hold };
   buttons.push(b);
   const hot = on && inside(b), light = LIGHT.has(col), dy = hot ? 1 : 0;
   const base = !on ? C.plum : hot ? shade(col, 0.18) : col;

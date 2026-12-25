@@ -11,13 +11,15 @@ const ROWS: [Setting, string, string][] = [
   ['voices', 'Ansagen', 'Spielwahl und Sonderkarten'],
   ['shouts', 'Ausrufe', 'Einblendungen und Sprüche'],
   ['emotes', 'Emotes', 'Große Figuren mit Spruch'],
+  ['memos', 'Sprachmemos', 'Online hören und sprechen'],
   ['effects', 'Effekte', 'Funken, Wackeln, Blitze'],
   ['push', 'Mitteilungen', 'Wenn du online dran bist'],
 ];
 
 export function drawSettings(): void {
   clearButtons(); // Knöpfe darunter sperren
-  const { big } = size, bh = big ? Math.min(size.tap, Math.floor((size.H - 110) / (ROWS.length + 1))) : 20, bw = big ? 58 : 44, row = bh + 10, w = Math.min(size.W - 12, 270);
+  // Auf flachen Bildschirmen stehen die Zeilen enger, damit die Knöpfe fingergroß bleiben
+  const { big } = size, gap = big && !size.tall ? 6 : 10, bh = big ? Math.min(size.tap, Math.floor((size.H - 50 - ROWS.length * gap) / (ROWS.length + 1))) : 20, bw = big ? 58 : 44, row = bh + gap, w = Math.min(size.W - 12, 270);
   const h = 44 + ROWS.length * row + bh, { x, y } = panel(w, h);
   text(ui, 'Einstellungen', x + 12, y + 10, { k: 2, col: C.amber });
   ROWS.forEach(([key, title, info], i) => {

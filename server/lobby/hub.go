@@ -70,6 +70,7 @@ type player struct {
 	sub         *webpush.Subscription // nil = will keine Mitteilungen
 	origin      string                // Adresse, unter der er das Spiel geöffnet hat
 	emoted      time.Time             // letztes Emote
+	spoke       time.Time             // letztes Sprachmemo
 }
 
 type seat struct {

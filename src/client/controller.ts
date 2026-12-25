@@ -1,10 +1,11 @@
 /** Verbindet Eingaben, Tisch und Darstellung. */
 import { canAsk, canFollow, canGive, canPlayCards, fitsTrick, openSwap } from '../shared/arschloch/rules.ts';
 import { beats, canAttack, canDefend, canTransfer, openPairs } from '../shared/durak/rules.ts';
-import type { Action, ArschlochEvent, DurakEvent, EmoteMessage, ServerMessage, TableEvent } from '../shared/protocol.ts';
+import type { Action, ArschlochEvent, DurakEvent, EmoteMessage, ServerMessage, TableEvent, VoiceMessage } from '../shared/protocol.ts';
 import { canCombine, canLay, canSwap, mustTake, source } from '../shared/rules.ts';
 import { app, arschlochTable, durakTable, type Overlay, table } from './app.ts';
 import { play, setAmbience, updateSound } from './audio.ts';
+import { resetTalk } from './memo/talk.ts';
 import type { Connection } from './net/connection.ts';
 import { connectLocal } from './net/local.ts';
 import { leaveRoom, listen, online, request, resumeRoom } from './net/online.ts';
@@ -15,9 +16,10 @@ import { playEvent, resetEffects } from './table/effects.ts';
 import { playDurakEvent } from './table/durakEffects.ts';
 import { react, resetEmotes, showEmote } from './table/emotes.ts';
 import { layout, updateLayout } from './table/layout.ts';
+import { resetMemos, showMemo } from './table/memos.ts';
 
 /** Partie auf dem Server. Raum und Verbindung verwaltet net/online.ts. */
-const onlineTable: Connection = { send: action => request({ type: 'action', action }), emote: emote => request({ type: 'emote', emote }), onMessage: () => {}, close: () => {} };
+const onlineTable: Connection = { send: action => request({ type: 'action', action }), emote: emote => request({ type: 'emote', emote }), voice: audio => request({ type: 'voice', audio }), onMessage: () => {}, close: () => {} };
 
 export function initOnline(): void {
   let guests = 0;
@@ -53,7 +55,7 @@ function closeTable(): void {
   app.conn?.close();
   app.conn = null; app.view = null; app.sel = [];
   clearCards();
-  resetEffects(); resetEmotes();
+  resetEffects(); resetEmotes(); resetTalk(); resetMemos();
   setAmbience(false);
 }
 
@@ -73,9 +75,10 @@ export const send = (a: Action) => app.conn?.send(a);
 /** Die verdeckten Karten sind in dieser Partie schon angekündigt */
 let finale = false;
 
-function receive(msg: ServerMessage | EmoteMessage): void {
+function receive(msg: ServerMessage | EmoteMessage | VoiceMessage): void {
   if (msg.type === 'error') { play('ungueltig'); return; }
   if (msg.type === 'emote') { showEmote(msg); return; }
+  if (msg.type === 'voice') { showMemo(msg); return; }
   if (msg.event) react(msg.event, msg.view);
   if (msg.view.mode === 'durak') { receiveDurak(msg); return; }
   if (msg.view.mode === 'arschloch') { receiveArschloch(msg); return; }

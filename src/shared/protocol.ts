@@ -114,6 +114,9 @@ export type ServerMessage =
 /** Emote am Online-Tisch. seat -1 = Zuschauer, dann sagt nur der Name, wer es war. */
 export interface EmoteMessage { type: 'emote'; seat: number; name: string; emote: Emote }
 
+/** Sprachmemo eines Mitspielers: IMA-ADPCM, 16 kHz mono, als base64 (client/memo/adpcm.ts) */
+export interface VoiceMessage { type: 'voice'; seat: number; name: string; audio: string }
+
 // ---- Online: Räume auf dem Server (server/lobby) ----
 export interface RoomSeat extends Seat { online: boolean }
 
@@ -158,11 +161,14 @@ export type OnlineRequest =
   | { type: 'push'; sub: PushSubscriptionJSON | null }
   /** An alle im Raum, auch Zuschauer dürfen das */
   | { type: 'emote'; emote: Emote }
+  /** Sprachmemo an alle anderen im Raum, nur wer mitspielt */
+  | { type: 'voice'; audio: string }
   | { type: 'action'; action: Action };
 
 export type OnlineMessage =
   | ServerMessage
   | EmoteMessage
+  | VoiceMessage
   | { type: 'welcome'; name: string; pushKey: string }
   | { type: 'room'; room: RoomInfo | null }
   | { type: 'rooms'; rooms: ListedRoom[] }
