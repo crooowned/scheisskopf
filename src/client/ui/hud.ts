@@ -14,7 +14,9 @@ import type { Hover } from '../table/cards.ts';
 import { bubbleOf, isSkipped, moodOf } from '../table/effects.ts';
 import { emotesOn, isEmoting } from '../table/emotes.ts';
 import { layout, relativeSeat } from '../table/layout.ts';
-import { emoteButton } from './emotes.ts';
+import { talkLevel } from '../table/memos.ts';
+import { emoteButton, emotesOpen } from './emotes.ts';
+import { talkButton } from './memo.ts';
 import { eyeButton } from './watchers.ts';
 
 export function drawHud(t: Table, hover: Hover | null): void {
@@ -44,11 +46,11 @@ interface SeatInfo {
 export function drawSeat(view: TableView, seat: number, { active, cards, many, place, badge }: SeatInfo): void {
   const o = layout.opp[relativeSeat(seat, view.me, view.seats.length)]!, info = view.seats[seat]!;
   const x = o.x - 38, y = o.y;
-  const mood = moodOf(seat), pulse = calm || Math.sin(app.now * 7) > 0;
+  const mood = moodOf(seat), voice = talkLevel(seat), pulse = calm || Math.sin(app.now * 7) > 0;
   // Namensschild, leuchtet beim Spieler am Zug
-  box(x - 3, y - 3, 82, 30, active ? '#5a3a22' : '#1b1626', active ? (pulse ? C.amber : C.copper) : C.ink);
-  const hop = calm ? 0 : mood > 0 ? -Math.round(Math.abs(Math.sin(app.now * 9)) * 2) : 0, shiver = !calm && mood < 0 ? Math.round(Math.sin(app.now * 38)) : 0;
-  portrait(ui, x + shiver, y + hop, info.avatar, mood, (app.now + seat * 1.7) % 3.6 < 0.12);
+  box(x - 3, y - 3, 82, 30, active ? '#5a3a22' : '#1b1626', active ? (pulse ? C.amber : C.copper) : voice !== null ? C.cream : C.ink);
+  const hop = calm ? 0 : voice !== null ? -Math.round(voice * 2) : mood > 0 ? -Math.round(Math.abs(Math.sin(app.now * 9)) * 2) : 0, shiver = !calm && mood < 0 ? Math.round(Math.sin(app.now * 38)) : 0;
+  portrait(ui, x + shiver, y + hop, info.avatar, mood, (app.now + seat * 1.7) % 3.6 < 0.12, voice === null ? 0 : calm ? 1 : Math.round(voice * 3));
   const away = online.room?.seats[seat]?.online === false;
   text(ui, fit(info.name, 48), x + 29, y + 2, { col: away ? C.mauve : active ? C.amber : C.cream, line: C.ink });
   if (place) text(ui, `Platz ${place}`, x + 29, y + 13, { col: C.leaf, line: C.ink });
@@ -158,6 +160,8 @@ export function sideButtons(): void {
     // Emotes über den Regeln, das Auge gegenüber über dem Menü
     emoteButton(W - side - 5, sy - sh - 6, side, sh, W - 5);
     eyeButton(5, sy - sh - 6, side, sh);
+    // Die Auswahl der Emotes klappt genau dorthin auf
+    if (!emotesOpen()) talkButton(W - side - 5, sy - (sh + 6) * (emotesOn() ? 2 : 1), side, sh);
     return;
   }
   // Einstellungen, Emotes und Auge teilen sich die Reihe, je nachdem, was es gerade gibt
@@ -172,4 +176,5 @@ export function sideButtons(): void {
     emoteButton(x + 44, yy, 40, sh, W - 6);
     eyeButton(x + 44, yy, 40, sh);
   }
+  if (!emotesOpen()) talkButton(x, yy - sh - 4, 84, sh);
 }

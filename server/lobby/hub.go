@@ -70,6 +70,7 @@ type player struct {
 	sub         *webpush.Subscription // nil = will keine Mitteilungen
 	origin      string                // Adresse, unter der er das Spiel geöffnet hat
 	emoted      time.Time             // letztes Emote
+	spoke       time.Time             // letztes Sprachmemo
 }
 
 type seat struct {
@@ -522,6 +523,18 @@ func (h *Hub) start(p *player) error {
 	r.table = t
 	h.sendRoom(r)
 	t.start()
+	// Wer seit der Lobby weg ist, dessen Frist aus gone ist vielleicht schon um (siehe Linger). Sonst hinge die Partie an ihm.
+	for i, s := range r.seats {
+		if o := s.p; o != nil && o.conn == nil {
+			drop := o.drops
+			h.after(h.Grace, func() {
+				if r.table == t && s.p == o && o.conn == nil && o.drops == drop {
+					t.setBot(i, true)
+					h.settle(r)
+				}
+			})
+		}
+	}
 	return nil
 }
 

@@ -5,6 +5,7 @@ import { EMOTES, emoteReady, emoteSelf, emotesOn } from '../table/emotes.ts';
 import type { Emote } from '../../shared/protocol.ts';
 
 let open = false;
+export const emotesOpen = () => open;
 export const closeEmotes = () => { open = false; };
 
 /** Knopf bei x, y. Die Auswahl klappt nach oben auf, rechtsbündig mit `right`. */

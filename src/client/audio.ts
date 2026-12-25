@@ -17,6 +17,9 @@ const MIX: Partial<Record<SoundName, number>> = {
 };
 
 let ac: AudioContext | null = null, master: GainNode | null = null;
+/** Sprachmemos laufen neben master her, damit duck() nur das Spiel leiser macht */
+let memos: GainNode | null = null, ducked = 1;
+const MEMO = 1.2;
 let ambient = false;
 let ambience: GainNode | null = null;
 /** Laufende Ansage, bei der Spielwahl samt Paukenschlag */
@@ -32,7 +35,7 @@ function hush(): void {
 
 /** Nach einer Änderung der Einstellungen aufrufen */
 export function updateSound(): void {
-  if (ac && master) master.gain.setTargetAtTime(settings.sound ? 1 : 0, ac.currentTime, 0.02);
+  for (const g of [master, memos]) g?.gain.setTargetAtTime(settings.sound ? (g === master ? ducked : 1) : 0, ac!.currentTime, 0.02);
   if (!settings.voices) hush();
 }
 
@@ -69,12 +72,38 @@ export function unlockAudio(): void {
   if (!ac) {
     ac = new AudioContext();
     master = ac.createGain();
-    master.gain.value = settings.sound ? 1 : 0;
+    master.gain.value = settings.sound ? ducked : 0;
+    memos = ac.createGain();
+    memos.gain.value = settings.sound ? 1 : 0;
     // Fängt Spitzen ab, wenn mehrere Sounds zusammenfallen
-    master.connect(ac.createDynamicsCompressor()).connect(ac.destination);
+    const limit = ac.createDynamicsCompressor();
+    master.connect(limit).connect(ac.destination);
+    memos.connect(limit);
     updateAmbience();
   }
-  if (ac.state === 'suspended') void ac.resume();
+  if (ac.state !== 'running') void ac.resume(); // auf iOS auch 'interrupted', etwa nach einer Aufnahme
+}
+
+/** Für die Pegelanzeige beim Aufnehmen. null, solange noch nichts angetippt wurde */
+export const audioContext = () => ac;
+
+/** Alles außer Sprachmemos leiser stellen, 1 = normal. Darf in jedem Bild aufgerufen werden. */
+export function duck(level: number): void {
+  if (level === ducked) return;
+  ducked = level;
+  if (ac && master && settings.sound) master.gain.setTargetAtTime(level, ac.currentTime, 0.08);
+}
+
+/** Sprachmemo abspielen, auf dieselbe Lautstärke gebracht wie alles andere. Rückgabe: abbrechen */
+export function playMemo(samples: Float32Array<ArrayBuffer>, rate: number): () => void {
+  if (!ac || !memos || ac.state !== 'running') return () => {};
+  const src = ac.createBufferSource(), gain = ac.createGain();
+  src.buffer = ac.createBuffer(1, samples.length, rate);
+  src.buffer.copyToChannel(samples, 0);
+  gain.gain.value = measure(src.buffer).gain * MEMO;
+  src.connect(gain).connect(memos);
+  src.start();
+  return () => src.stop();
 }
 
 function start(name: SoundName, delay: number, volume: number) {

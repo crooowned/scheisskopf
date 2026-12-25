@@ -9,6 +9,8 @@ export interface Connection {
   onMessage(fn: (msg: ServerMessage) => void): void;
   /** Nur online: Emote an alle am Tisch, es kommt als Nachricht zurück */
   emote?(emote: Emote): void;
+  /** Nur online: Sprachmemo an alle anderen am Tisch */
+  voice?(audio: string): void;
   /** Nur bei lokalen Tischen vorhanden */
   pause?(on: boolean): void;
   close(): void;

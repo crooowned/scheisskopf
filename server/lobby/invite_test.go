@@ -101,6 +101,25 @@ func TestLobbyWaitsForHost(t *testing.T) {
 	t.Error("Die verlassene Lobby bleibt offen")
 }
 
+// Kommt nur einer zurück und startet, darf die Partie nicht ewig auf den anderen warten.
+func TestBotReplacesPlayerLostInLobby(t *testing.T) {
+	h, url := setup(t)
+	h.Linger = time.Minute
+	a := dial(t, url, "Jaris")
+	a.send(`{"type":"host","max":2}`)
+	a.until("Raum", a.seats(1))
+	b := dial(t, url, "Mia")
+	b.send(`{"type":"join","code":"` + a.room.Code + `"}`)
+	a.until("zu zweit", a.seats(2))
+	a.ws.CloseNow()
+	b.ws.CloseNow()
+	time.Sleep(3 * h.Grace)
+	a = dial(t, url, "Jaris")
+	a.until("zurück", func() bool { return a.room != nil && a.room.Me == 0 })
+	a.send(`{"type":"start"}`)
+	a.until("Bot übernimmt", func() bool { return a.view != nil && a.view.Seats[1].Bot })
+}
+
 func TestPreview(t *testing.T) {
 	h := NewHub()
 	mux := http.NewServeMux()

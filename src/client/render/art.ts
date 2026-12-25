@@ -15,6 +15,7 @@ export const ART = {
   skip: ['...XXXXXX.....', '..XXXXXXXX....', '.XXX....XXX...', 'XXX......XXX..', 'XX..oo....XX..', 'XX.oooo...XX..', 'XX.oooo.XXXXXX', '....oo...XXXX.', '...oooo...XX..', '..oooooo......', '..oooooo......'],
   eye: ['...XXXXX...', '.XXoooooXX.', 'XXooXXXooXX', 'XooXXoXXooX', 'XXooXXXooXX', '.XXoooooXX.', '...XXXXX...'],
   gear: ['....XXX....', '.XX.XXX.XX.', '.XXXXXXXXX.', '..XXXXXXX..', 'XXXX...XXXX', 'XXXX...XXXX', 'XXXX...XXXX', '..XXXXXXX..', '.XXXXXXXXX.', '.XX.XXX.XX.', '....XXX....'],
+  mic: ['...XXX...', '..XXXXX..', '..XXXXX..', '..XXXXX..', 'X.XXXXX.X', 'X.XXXXX.X', 'XX.XXX.XX', '.XX...XX.', '..XXXXX..', '....X....', '..XXXXX..'],
   mug: ['.XXXXXX...', 'XXXXXXXX..', 'XXXXXXXXXX', '.oooooo..X', '.oXoXoo..X', '.oXoXoo..X', '.oXoXoo.XX', '.oXoXooXX.', '.oooooo...', '.oooooo...'],
   head: ['.......XX.......', '......XXX.......', '......XXXX......', '....XXXXXXX.....', '...XoXXXXXXX....', '...XXXXXXXXX....', '..XXXXXXXXXXX...', '.XXwwXXXXwwXXX..', '.XXwkXXXXwkXXX..', '.XXXXXXXXXXXXX..', 'XXoXkkkkkkkXXXX.', 'XXXXXkwwwkXXXXX.', 'XXXXXXXXXXXXXXX.', '.XXXXXXXXXXXXX..']
 } satisfies Record<string, string[]>;
