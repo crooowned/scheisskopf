@@ -54,6 +54,7 @@ type request struct {
 	Type   string                `json:"type"`
 	Name   string                `json:"name"`
 	Token  string                `json:"token"`
+	Code   string                `json:"code"`
 	Max    int                   `json:"max"`
 	Mode   string                `json:"mode"`
 	Seat   int                   `json:"seat"`
@@ -155,6 +156,9 @@ func (h *Hub) dispatch(c *client, req request) error {
 	case "mode":
 		return h.setMode(p, req.Mode)
 	case "join":
+		if req.Code != "" {
+			return h.joinCode(p, req.Code)
+		}
 		return h.join(p, req.Name)
 	case "watch":
 		return h.watchRoom(p, req.Name)

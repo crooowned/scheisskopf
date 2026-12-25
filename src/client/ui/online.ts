@@ -7,6 +7,7 @@ import { C } from '../render/palette.ts';
 import { portrait } from '../render/portraits.ts';
 import { size, ui } from '../render/stage.ts';
 import { box, button, field, panel } from '../render/widgets.ts';
+import { shareButton } from './share.ts';
 import { panelEye } from './watchers.ts';
 
 let seats = 4, hostName = '';
@@ -50,10 +51,12 @@ export function drawOnline(): void {
 /** Warteraum: Plätze, Bots, Start */
 export function drawLobby(room: RoomInfo): void {
   const host = isHost(), { tall, big } = size, ch = tall ? size.tap + 3 : 28, bh = big ? size.tap : 18, kick = tall ? size.tap - 6 : big ? 22 : 14;
-  const rows = Math.ceil(room.max / 2), w = Math.min(300, size.W - 6), mh = big ? size.tap : 16, h = 68 + mh + rows * (ch + 4) + bh, { x, y } = panel(w, h);
+  const rows = Math.ceil(room.max / 2), w = Math.min(300, size.W - 6), mh = big ? size.tap : 16;
+  // Teilen bekommt eine eigene Zeile. Nur beim Handy quer reicht die Höhe nicht, da steht es unten zwischen den anderen.
+  const beside = big && !tall, sh = beside ? 0 : bh + 6, h = 68 + mh + rows * (ch + 4) + sh + bh, { x, y } = panel(w, h);
   const cell = Math.round((w - 20) / 2), tab = Math.floor((w - 24) / 3), owner = room.seats[room.host]?.name ?? '', title = `Tisch von ${owner}`, watch = room.me < 0;
   text(ui, title, size.W / 2, y + 10, { k: textW(title, 2) < w - (room.watchers.length ? 96 : 12) ? 2 : 1, a: 0.5, col: C.amber });
-  text(ui, host ? 'Freunde treten mit deinem Namen bei' : watch ? 'Du schaust zu' : 'Warte, bis der Host startet', size.W / 2, y + 29, { a: 0.5, col: C.sand });
+  text(ui, host ? 'Freunde kommen per Link oder deinem Namen' : watch ? 'Du schaust zu' : 'Warte, bis der Host startet', size.W / 2, y + 29, { a: 0.5, col: C.sand });
 
   panelEye(x, y, w);
 
@@ -78,11 +81,13 @@ export function drawLobby(room: RoomInfo): void {
     if (removable) button(cx + cell - kick - 3, cy + ch - kick - (tall ? 6 : big ? 3 : 4), kick, big ? kick : 12, '×', () => request({ type: 'remove', seat: i }), { col: C.wine });
   }
 
-  const by = y + h - bh - 10, bw = big ? 118 : 88;
-  if (online.error) text(ui, fit(online.error, w - 12), size.W / 2, by - 11, { a: 0.5, col: C.skin });
-  if (host) button(size.W / 2 - bw - 4, by, bw, bh, 'Starten', () => request({ type: 'start' }), { on: room.seats.length >= minPlayers(room.mode), main: true });
-  if (watch) button(size.W / 2 - bw - 4, by, bw, bh, 'Mitspielen', () => request({ type: 'join', name: owner }), { on: room.seats.length < room.max, main: true });
-  button(host || watch ? size.W / 2 + 4 : size.W / 2 - bw / 2, by, bw, bh, 'Verlassen', leaveRoom, { col: C.wine });
+  const by = y + h - bh - 10, first = host || watch, n = 1 + +first + +beside, bw = Math.min(big ? 118 : 88, Math.floor((w - 16 - (n - 1) * 6) / n));
+  const small = n > 2, at = (i: number) => Math.round(size.W / 2 + (i - n / 2) * (bw + 6) + 3);
+  if (online.error) text(ui, fit(online.error, w - 12), size.W / 2, by - sh - 11, { a: 0.5, col: C.skin });
+  if (beside) shareButton(at(+first), by, bw, bh, small); else shareButton(x + 8, by - sh, w - 16, bh);
+  if (host) button(at(0), by, bw, bh, 'Starten', () => request({ type: 'start' }), { on: room.seats.length >= minPlayers(room.mode), main: true, small });
+  if (watch) button(at(0), by, bw, bh, 'Mitspielen', () => request({ type: 'join', name: owner }), { on: room.seats.length < room.max, main: true, small });
+  button(at(n - 1), by, bw, bh, 'Verlassen', leaveRoom, { col: C.wine, small });
 }
 
 /** Hinweis, solange die Verbindung weg ist */

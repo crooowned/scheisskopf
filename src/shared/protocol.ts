@@ -118,6 +118,8 @@ export interface EmoteMessage { type: 'emote'; seat: number; name: string; emote
 export interface RoomSeat extends Seat { online: boolean }
 
 export interface RoomInfo {
+  /** Zufälliger Code für den Einladungslink /t/CODE */
+  code: string;
   mode: Mode;
   /** Eigener Platz, -1 = Zuschauer */
   me: number;
@@ -148,6 +150,8 @@ export type OnlineRequest =
   | { type: 'host'; max: number; mode: Mode }
   | { type: 'mode'; mode: Mode }
   | { type: 'join' | 'watch'; name: string }
+  /** Über den Einladungslink. Ist kein Platz frei, schaut man zu. */
+  | { type: 'join'; code: string }
   /** Spieleliste abonnieren oder abbestellen, geht auch ohne Anmeldung */
   | { type: 'list'; on: boolean }
   | { type: 'leave' | 'addBot' | 'start' | 'lobby' }

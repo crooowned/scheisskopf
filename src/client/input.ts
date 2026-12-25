@@ -11,7 +11,10 @@ import { hoveredCard } from './table/cards.ts';
 import { hoveredDurakCard } from './table/durakCards.ts';
 import { layout } from './table/layout.ts';
 
-function track(e: PointerEvent): void {
+/** Gedrückter Knopf, der erst beim Loslassen auslöst */
+let armed: string | undefined;
+
+function track(e: MouseEvent): void {
   mouse.x = (e.clientX * size.dpr) / size.scale;
   mouse.y = (e.clientY * size.dpr) / size.scale;
 }
@@ -22,6 +25,8 @@ export function initInput(): void {
   canvas.addEventListener('pointerdown', e => {
     track(e); unlockAudio();
     const b = hoveredButton();
+    armed = b?.on ? b.release : undefined;
+    if (armed) { play('karte-waehlen'); return; }
     if (b) { if (b.on) { play('karte-waehlen'); b.fn(); } else play('ungueltig'); return; }
     closeEmotes();
     const card = hoveredCard() ?? hoveredDurakCard() ?? hoveredArschlochCard();
@@ -30,6 +35,16 @@ export function initInput(): void {
     const { x, y } = layout.pile;
     if (app.view.mode === 'durak') { if (overDurakTable(mouse.x, mouse.y)) layDurak(); }
     else if (Math.abs(mouse.x - x) < 60 && Math.abs(mouse.y - y) < 42) { if (app.view.mode === 'arschloch') layArschloch(); else laySelection(); }
+  });
+  // click statt pointerup: Nur damit erlaubt jeder Browser das Teilen
+  canvas.addEventListener('click', e => {
+    const { x, y } = mouse, name = armed;
+    armed = undefined;
+    if (!name) return;
+    track(e);
+    const b = hoveredButton();
+    mouse.x = x; mouse.y = y; // bei Touch ist der Finger schon weg, sonst bliebe der Knopf hell
+    if (b?.on && b.release === name) b.fn();
   });
   window.addEventListener('keydown', e => {
     if (e.target instanceof HTMLInputElement) return;

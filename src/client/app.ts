@@ -7,7 +7,7 @@ import type { GameState, Player } from '../shared/state.ts';
 import type { Connection } from './net/connection.ts';
 import type { CardView } from './render/cardView.ts';
 
-export type Overlay = 'rules' | 'settings' | 'watchers';
+export type Overlay = 'rules' | 'settings' | 'watchers' | 'share';
 
 /** Zustand des Clients. Was am Tisch gilt, steht allein in `view` und kommt vom Tisch. */
 export const app = {
@@ -15,7 +15,9 @@ export const app = {
   mode: 'scheisskopf' as Mode,
   opponents: 3,
   /** Ansicht ohne laufende Partie; in einem Raum erscheint immer die Lobby */
-  screen: 'menu' as 'menu' | 'online' | 'games',
+  screen: 'menu' as 'menu' | 'online' | 'games' | 'invite',
+  /** Code aus dem Einladungslink, gilt auf der Ansicht 'invite' */
+  invite: '',
   /** Fenster über dem Spiel */
   overlay: null as Overlay | null,
   games: 0,

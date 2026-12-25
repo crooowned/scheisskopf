@@ -50,6 +50,9 @@ func (h *Hub) sendList(c *client) {
 	for _, joinable := range []bool{true, false} {
 		for i := len(h.rooms) - 1; i >= 0 && len(list) < maxListed; i-- {
 			r := h.rooms[i]
+			if r.table == nil && !r.connected() { // wartet nur noch auf die Rückkehr, siehe Linger
+				continue
+			}
 			if (r.table == nil && len(r.seats) < r.max) != joinable {
 				continue
 			}

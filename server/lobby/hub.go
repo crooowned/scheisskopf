@@ -84,6 +84,7 @@ type seat struct {
 }
 
 type room struct {
+	code  string // für den Einladungslink, siehe invite.go
 	mode  string
 	host  *player
 	max   int
@@ -105,6 +106,9 @@ type Hub struct {
 	listDue  bool
 	// Grace: So lange wartet ein Platz auf jemanden, dessen Verbindung weg ist
 	Grace time.Duration
+	// Linger: So lange bleibt eine Lobby offen, in der gerade niemand mehr verbunden ist. Wer den Link in einem
+	// Messenger verschickt, verlässt dafür den Browser, und das Handy trennt dann oft die Verbindung.
+	Linger time.Duration
 	// Scale: 1 = normales Tempo, kleiner = schneller (Tests)
 	Scale float64
 	// pushKey: öffentlicher Schlüssel für die Clients, push verschickt eine Mitteilung
@@ -114,7 +118,7 @@ type Hub struct {
 
 func NewHub() *Hub {
 	s := newPusher()
-	return &Hub{players: map[string]*player{}, names: map[string]*player{}, browsers: map[*client]bool{}, Grace: 20 * time.Second, Scale: 1, pushKey: s.public, push: s.send}
+	return &Hub{players: map[string]*player{}, names: map[string]*player{}, browsers: map[*client]bool{}, Grace: 20 * time.Second, Linger: 10 * time.Minute, Scale: 1, pushKey: s.public, push: s.send}
 }
 
 type roomSeat struct {
@@ -123,6 +127,7 @@ type roomSeat struct {
 }
 
 type roomInfo struct {
+	Code   string     `json:"code"`
 	Mode   string     `json:"mode"`
 	Me     int        `json:"me"`
 	Host   int        `json:"host"`
@@ -216,8 +221,17 @@ func (h *Hub) gone(c *client) {
 		return
 	}
 	h.sendRoom(r)
+	away := func() bool { return p.conn == nil && cmp.Or(p.room, p.watch) == r && p.drops == drop }
 	h.after(h.Grace, func() {
-		if p.conn != nil || cmp.Or(p.room, p.watch) != r || p.drops != drop {
+		if !away() {
+			return
+		}
+		if r.table == nil && p.room == r && !r.connected() {
+			h.after(h.Linger-h.Grace, func() {
+				if away() && r.table == nil {
+					h.leave(p)
+				}
+			})
 			return
 		}
 		if r.table == nil || p.watch == r {
@@ -257,7 +271,7 @@ func (h *Hub) host(p *player, size int, mode string) error {
 	case len(h.rooms) >= maxRooms:
 		return errServer
 	}
-	r := &room{mode: mode, host: p, max: size}
+	r := &room{code: h.newCode(), mode: mode, host: p, max: size}
 	h.rooms = append(h.rooms, r)
 	p.room = r
 	r.seats = []*seat{{name: p.name, avatar: -1, token: p.token, p: p}}
@@ -291,7 +305,11 @@ func (h *Hub) join(p *player, name string) error {
 	if o == nil || o.room == nil {
 		return errNoRoom
 	}
-	r := o.room
+	return h.sit(p, o.room)
+}
+
+// sit setzt p an den Tisch: in der Lobby auf einen freien Platz, sonst nur auf den eigenen alten.
+func (h *Hub) sit(p *player, r *room) error {
 	if r.table != nil {
 		// Wer aus der laufenden Partie gegangen ist, darf auf seinen Platz zurück
 		i := slices.IndexFunc(r.seats, func(s *seat) bool { return s.token == p.token })
@@ -328,8 +346,12 @@ func (h *Hub) watchRoom(p *player, name string) error {
 	}
 	r := o.room
 	if r.hasSeat(p) {
-		return h.join(p, name)
+		return h.sit(p, r)
 	}
+	return h.spectate(p, r)
+}
+
+func (h *Hub) spectate(p *player, r *room) error {
 	if len(r.watchers) >= maxWatchers {
 		return errWatchers
 	}
@@ -357,6 +379,11 @@ func (r *room) dropWatcher(p *player) {
 		p.watch = nil
 		r.watchers = slices.DeleteFunc(r.watchers, func(o *player) bool { return o == p })
 	}
+}
+
+// connected: An mindestens einem Platz sitzt ein Mensch mit Verbindung.
+func (r *room) connected() bool {
+	return slices.ContainsFunc(r.seats, func(s *seat) bool { return s.p != nil && s.p.conn != nil })
 }
 
 // hasSeat: p ist aus der laufenden Partie gegangen und kann zurück.
@@ -631,7 +658,7 @@ func (r *room) freeAvatar(human bool) int {
 
 func (h *Hub) sendRoom(r *room) {
 	h.listChanged()
-	info := roomInfo{Mode: r.mode, Host: r.seatOf(r.host), Max: r.max, Status: "lobby", Watchers: []string{}}
+	info := roomInfo{Code: r.code, Mode: r.mode, Host: r.seatOf(r.host), Max: r.max, Status: "lobby", Watchers: []string{}}
 	for _, p := range r.watchers {
 		info.Watchers = append(info.Watchers, p.name)
 	}

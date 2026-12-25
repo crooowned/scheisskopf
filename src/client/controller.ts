@@ -7,6 +7,7 @@ import { app, arschlochTable, durakTable, type Overlay, table } from './app.ts';
 import { play, setAmbience, updateSound } from './audio.ts';
 import type { Connection } from './net/connection.ts';
 import { connectLocal } from './net/local.ts';
+import { takeCode } from './net/invite.ts';
 import { leaveRoom, listen, online, request, resumeRoom } from './net/online.ts';
 import { CardView } from './render/cardView.ts';
 import { saveSetting, type Setting } from './settings.ts';
@@ -15,6 +16,7 @@ import { playEvent, resetEffects } from './table/effects.ts';
 import { playDurakEvent } from './table/durakEffects.ts';
 import { react, resetEmotes, showEmote } from './table/emotes.ts';
 import { layout, updateLayout } from './table/layout.ts';
+import { checkInvite } from './ui/invite.ts';
 
 /** Partie auf dem Server. Raum und Verbindung verwaltet net/online.ts. */
 const onlineTable: Connection = { send: action => request({ type: 'action', action }), emote: emote => request({ type: 'emote', emote }), onMessage: () => {}, close: () => {} };
@@ -27,12 +29,15 @@ export function initOnline(): void {
       receive(msg);
     },
     room() {
+      checkInvite();
       const before = guests;
       guests = online.room?.seats.filter(s => !s.bot).length ?? 0;
       if (before && guests > before && online.room?.status === 'lobby') play('spieler-beitritt');
       if (app.conn === onlineTable && online.room?.status !== 'game') closeTable();
     },
   });
+  app.invite = takeCode();
+  if (app.invite) app.screen = 'invite';
   void resumeRoom();
 }
 
